@@ -9,6 +9,7 @@
 #     julia --project=. scripts/pluto.jl parejas      # notebooks/basic/couple_model.jl
 #     julia --project=. scripts/pluto.jl bgw-dane      # notebooks/results/bgw_colombia_dane.jl
 #     julia --project=. scripts/pluto.jl parejas-dane  # notebooks/results/couple_genealogy_dane.jl
+#     julia --project=. --threads=auto scripts/pluto.jl wf-reducido
 #
 # No hardcodea la ruta de Julia: usa el interprete con el que se lanza y el
 # entorno activado por --project=. Antes de abrir instancia el entorno si hace
@@ -27,6 +28,7 @@ const NOTEBOOKS = Dict(
     "parejas" => joinpath("notebooks", "basic", "couple_model.jl"),
     "bgw-dane" => joinpath("notebooks", "results", "bgw_colombia_dane.jl"),
     "parejas-dane" => joinpath("notebooks", "results", "couple_genealogy_dane.jl"),
+    "wf-reducido" => joinpath("notebooks", "results", "wright_fisher_reducido.jl"),
 )
 
 function main(args)

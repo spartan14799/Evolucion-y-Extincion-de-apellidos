@@ -1,12 +1,10 @@
 # `notebooks/` — Notebooks Pluto
 
-Notebooks interactivos de Pluto. Se dividen en dos carpetas según su propósito:
-`basic/` ilustra cómo funcionan los modelos; `results/` aplica los modelos a
-datos reales del Censo DANE 2018.
+Los cuadernos de `basic/` ilustran los modelos. Los de `results/` presentan
+las aplicaciones al Censo DANE 2018 y el contraste numérico de Wright–Fisher.
 
-Todos cargan el código exclusivamente de `src/` mediante `include()`: **no
-redefinen los modelos**. Lo único que vive en los notebooks es la presentación
-(sliders, figuras, tablas). Se abren con el lanzador `scripts/pluto.jl`.
+Los cuadernos invocan los modelos de `src/` y presentan los experimentos mediante
+controles, figuras y tablas. Se abren con el lanzador `scripts/pluto.jl`.
 
 ---
 
@@ -72,3 +70,13 @@ Carga `src/coupleModel.jl`, `src/core/graphTopologies.jl`,
 `src/experiments/daneData.jl`, `src/experiments/daneCoupleRunners.jl`.
 
 Abrir con `make parejas-dane`.
+
+---
+
+## Wright–Fisher reducido
+
+El cuaderno reproduce la transición exacta y las 30.720 trayectorias del experimento con cuatro apellidos y 1000 personas. Muestra lado a lado las matrices completas de transición, visitas esperadas y ocupación transitoria de la teoría y de Monte Carlo. Para la transición se puede elegir entre el reloj de salida y la frecuencia en la primera generación. También incluye una trayectoria acelerada, un explorador de las 225 parejas, un mapa de las discrepancias de visitas y la repetición independiente. [Cuaderno Pluto](../../notebooks/results/wright_fisher_reducido.jl)
+
+El grafo de los 15 soportes permite elegir un origen y seguir sus transiciones de una generación. Las flechas discontinuas muestran las pérdidas simultáneas y los cuatro estados de fijación llevan doble borde. [Ver el grafo completo](../generalizacion_wright_fisher/resultados/teoria_reducida/grafo_estados.svg)
+
+Se abre con `julia --project=. --threads=auto scripts/pluto.jl wf-reducido` o `make wf-reducido`.

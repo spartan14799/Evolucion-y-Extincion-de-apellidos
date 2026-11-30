@@ -20,6 +20,15 @@ parejas sobre el grafo de apellidos (reglas, modos de probabilidad, criterio de
 parada y catálogo de experimentos) está en
 [`docs/modelo-parejas.md`](docs/modelo-parejas.md).
 
+El modelo de Wright–Fisher generalizado simula los conteos de varios apellidos
+en una población de tamaño fijo. [Ejemplo en Julia y explicación de la simulación](docs/code/wrightFisherModel.md)
+
+Para estudiar la primera extinción y la fijación, el proyecto incluye Monte Carlo
+paralelo por trayectorias y una simulación por saltos para herencia uniforme.
+[Ejecutar el experimento y reproducir los contrastes](docs/code/monteCarloWrightFisher.md)
+
+El ejercicio con los conteos de Forebears para Colombia compara siete valores de $\alpha$ y cuatro horizontes. Incluye las visitas de cada réplica, los tiempos de retorno y la matriz fundamental estimada por Monte Carlo. [Resultados y reproducción del ejercicio aplicado](docs/generalizacion_wright_fisher/Aplicacion_y_clasificacion.md)
+
 ## Estructura
 
 ```
@@ -51,9 +60,10 @@ parada y catálogo de experimentos) está en
 │   ├── basic/                # Ilustración interactiva de cada modelo
 │   │   ├── bgw_model.jl          # Modelo BGW: regímenes, FGP, Monte Carlo, cadena de Markov
 │   │   └── couple_model.jl       # Modelo por parejas: topologías y dinámica del grafo
-│   └── results/              # Aplicación a datos reales (Censo DANE 2018)
+│   └── results/              # Ejercicios aplicados y contrastes de simulación
 │       ├── bgw_colombia_dane.jl       # ¿Cuándo se extinguen los apellidos de Colombia?
-│       └── couple_genealogy_dane.jl   # Árbol genealógico por parejas con datos DANE
+│       ├── couple_genealogy_dane.jl   # Árbol genealógico por parejas con datos DANE
+│       └── wright_fisher_reducido.jl  # Teoría exacta y Monte Carlo por saltos
 └── test/
     ├── runtests.jl           # Tests de los métodos numéricos
     ├── test_markov.jl        # Tests del modelo BGW / simulación
@@ -139,6 +149,7 @@ Objetivos principales:
 | `make parejas`     | Abre el notebook básico del modelo por parejas            |
 | `make bgw-dane`    | Abre el notebook de resultados BGW con datos del Censo DANE 2018 |
 | `make parejas-dane`| Abre el notebook de resultados del árbol genealógico (DANE 2018) |
+| `make wf-reducido` | Compara en Pluto la teoría exacta y Monte Carlo para cuatro apellidos |
 | `make experimentos`| Corre el catálogo de experimentos por parejas (PNG + CSV en `output/`) |
 | `make simulation`  | Ejecuta la simulación de demostración                     |
 | `make test`        | Tests de los métodos numéricos                            |
@@ -173,11 +184,13 @@ julia --project=. scripts/pluto.jl bgw          # BGW básico             (make 
 julia --project=. scripts/pluto.jl parejas      # Parejas básico         (make parejas)
 julia --project=. scripts/pluto.jl bgw-dane     # BGW con datos DANE     (make bgw-dane)
 julia --project=. scripts/pluto.jl parejas-dane # Árbol genealógico DANE (make parejas-dane)
+julia --project=. --threads=auto scripts/pluto.jl wf-reducido
 ```
 
-Los notebooks se organizan en dos carpetas: `notebooks/basic/` ilustra cómo
-funciona cada modelo de forma interactiva, y `notebooks/results/` aplica los
-modelos a datos reales del Censo DANE 2018. Todos cargan el código únicamente de
+Los cuadernos de `notebooks/basic/` ilustran los modelos. En `notebooks/results/`
+se encuentran los ejercicios con los datos del Censo DANE 2018 y el
+[contraste del modelo reducido de Wright–Fisher](notebooks/results/wright_fisher_reducido.jl).
+Todos cargan el código únicamente de
 `src/` (no redefinen los modelos). El modelo por parejas está documentado en
 [`docs/modelo-parejas.md`](docs/modelo-parejas.md).
 

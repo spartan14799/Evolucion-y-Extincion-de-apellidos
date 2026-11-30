@@ -1,7 +1,15 @@
 # `scripts/` — Scripts ejecutables
 
-Tres scripts que se corren desde la raíz del proyecto con `julia --project=. ...`
-(o vía `make`). Cada uno carga de `src/` lo que necesita mediante `include()`.
+Los scripts se ejecutan desde la raíz del proyecto con `julia --project=. ...`.
+Cada uno carga de `src/` lo que necesita mediante `include()`.
+
+Para imprimir una trayectoria de Wright–Fisher, ejecuta `julia --project=. scripts/simular_wright_fisher.jl`. [Parámetros y ejemplo](wrightFisherModel.md)
+
+Para ejecutar los contrastes de fijación en paralelo, usa `julia --project=. --threads=auto scripts/montecarlo_wright_fisher.jl`. El argumento `--medir` cronometra el lote con los hilos configurados y `--medir-saltos` compara ambos mecanismos para $\alpha=0$. [Diseño del experimento](monteCarloWrightFisher.md)
+
+Para regenerar los conteos de visitas, las probabilidades, la matriz fundamental y las figuras de sensibilidad con los apellidos colombianos, ejecuta `julia --project=. --threads=auto scripts/sensibilidad_wright_fisher.jl`. [Escenarios, resultados y archivos de salida](../generalizacion_wright_fisher/Aplicacion_y_clasificacion.md)
+
+Para obtener las matrices exactas del modelo reducido con $N=1000$, $K=4$ y contrastarlas con el acelerador, ejecuta `julia --project=. --threads=auto scripts/teoria_modelo_reducido.jl`. [Leyes de retorno, visitas y comparación por estado](../generalizacion_wright_fisher/Teoria_y_contraste_modelo_reducido.md)
 
 ---
 
@@ -23,6 +31,7 @@ rutas en el `Dict` `NOTEBOOKS`.
 | `parejas` | `notebooks/basic/couple_model.jl` | `make parejas` |
 | `bgw-dane` | `notebooks/results/bgw_colombia_dane.jl` | `make bgw-dane` |
 | `parejas-dane` | `notebooks/results/couple_genealogy_dane.jl` | `make parejas-dane` |
+| `wf-reducido` | `notebooks/results/wright_fisher_reducido.jl` | `make wf-reducido` |
 
 **Dependencias.** `Pkg`, `Pluto`. No incluye `src/`.
 

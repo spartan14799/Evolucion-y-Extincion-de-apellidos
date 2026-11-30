@@ -11,7 +11,7 @@ PROJECT = --project=.
 
 .DEFAULT_GOAL := help
 
-.PHONY: help instantiate pluto bgw parejas bgw-dane parejas-dane experimentos simulation test test-markov bench
+.PHONY: help instantiate pluto bgw parejas bgw-dane parejas-dane wf-reducido experimentos simulation test test-markov bench
 
 help: ## Muestra esta ayuda
 	@echo "Objetivos disponibles:"
@@ -36,6 +36,9 @@ bgw-dane: ## Abre el notebook de resultados BGW con datos del Censo DANE 2018
 
 parejas-dane: ## Abre el notebook de resultados del arbol genealogico (DANE 2018)
 	$(JULIA) $(PROJECT) scripts/pluto.jl parejas-dane
+
+wf-reducido: ## Compara la cadena reducida exacta con Monte Carlo por saltos
+	$(JULIA) $(PROJECT) --threads=auto scripts/pluto.jl wf-reducido
 
 experimentos: ## Corre el catalogo de experimentos por parejas y guarda PNG + CSV en output/
 	$(JULIA) $(PROJECT) scripts/experimentos_parejas.jl

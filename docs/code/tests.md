@@ -1,7 +1,15 @@
 # `test/` — Tests y benchmark
 
-Tres archivos ejecutables desde la raíz con `julia --project=. test/...` (o vía
-`make`). Cubren los métodos numéricos y el modelo BGW.
+Las pruebas se ejecutan desde la raíz con `julia --project=. test/...`. Cubren
+los métodos numéricos, el modelo BGW y el modelo de Wright–Fisher.
+
+Para contrastar los dos métodos de simulación con la ley multinomial, ejecuta `julia --project=. test/test_wright_fisher.jl`. [Pruebas de Wright–Fisher](wrightFisherModel.md#comprobar-la-simulación)
+
+Para probar los tiempos de extinción y fijación, la inicialización independiente, la reproducibilidad entre hilos y el método por saltos, ejecuta `julia --project=. --threads=auto test/test_montecarlo_wright_fisher.jl`. [Validación de Monte Carlo](monteCarloWrightFisher.md#validación-frente-a-la-teoría)
+
+Para comprobar el conteo desde el primer paso, la censura, los retornos y la matriz fundamental contra cadenas pequeñas con solución exacta, ejecuta `julia --project=. --threads=auto test/test_clasificacion_wright_fisher.jl`. [Convenciones y ejemplos numéricos](../generalizacion_wright_fisher/Aplicacion_y_clasificacion.md)
+
+Para verificar la construcción racional de las matrices, las distribuciones de primer paso y visitas, y la precisión en el caso $N=1000$, ejecuta `julia --project=. --threads=auto test/test_teoria_modelo_reducido.jl`. [Cálculos del modelo reducido](../generalizacion_wright_fisher/Teoria_y_contraste_modelo_reducido.md)
 
 > Nota: el modelo por parejas (`coupleModel`, `experimentMetrics`,
 > `graphTopologies`) no tiene tests automatizados; se valida ejecutando

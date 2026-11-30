@@ -11,6 +11,10 @@ correspondiente de esta carpeta.
 src/
 ├── bgwModel.jl          MODELO 1: Bienaymé-Galton-Watson (extinción de linajes)
 ├── coupleModel.jl       MODELO 2: modelo por parejas sobre el grafo de apellidos
+├── wrightFisherModel.jl  Trayectorias del modelo de Wright–Fisher generalizado
+├── wrightFisherMonteCarlo.jl  Réplicas independientes y estadísticas de fijación
+├── wrightFisherSaltos.jl  Cadena de soportes para herencia uniforme
+├── wrightFisherClasificacion.jl  Primeros pasos, visitas y recurrencia por estado
 ├── core/                requisitos genéricos de los modelos
 │   ├── numericalMethods.jl   búsqueda de raíces (bisección, Newton, secante)
 │   ├── graphTopologies.jl    generadores de grafos de compatibilidad
@@ -31,6 +35,9 @@ que usa `core/numericalMethods.jl`. Nada en `src/` depende de los notebooks.
 ### Modelos (`src/`)
 - [bgwModel.md](bgwModel.md) — modelo de ramificación Bienaymé-Galton-Watson.
 - [coupleModel.md](coupleModel.md) — modelo por parejas sobre el grafo.
+- [wrightFisherModel.md](wrightFisherModel.md) — simulación multinomial de los conteos de apellidos y contraste mediante uniformes.
+- [monteCarloWrightFisher.md](monteCarloWrightFisher.md) — eventos por trayectoria, Monte Carlo paralelo, simulación por saltos y validación teórica.
+- [Clasificación y ejercicio aplicado](../generalizacion_wright_fisher/Aplicacion_y_clasificacion.md) — mediciones por trayectoria, filas de las matrices y sensibilidad con los conteos de Colombia.
 
 ### Soporte (`src/core/`)
 - [numericalMethods.md](numericalMethods.md) — bisección, Newton, secante.
