@@ -1636,7 +1636,7 @@ begin
 	| **Régimen del proceso** | **$(txt_regimen)** | Evaluado con `es_extincion_segura(modelo)` |
 	| **Probabilidad asintótica de extinción (q)** | **$(round(q_teorico * 100, digits=2))%** | Calculada con `probabilidad_extincion(modelo)` |
 	| **Extinción hasta la generación $(gen_eval_slider), Monte Carlo** | **$(round(prob_ext_X * 100, digits=2))%** | Fracción observada con `simular_generaciones` |
-	| **Extinción hasta la generación $(gen_eval_slider), teoría exacta** | **$(round(prob_ext_X_teo * 100, digits=2))%** | [gₙ(0)]^Z₀ por iteración de `fgp` (Parte I, sección 4.3) |
+	| **Extinción hasta la generación $(gen_eval_slider), teoría exacta** | **$(round(prob_ext_X_teo * 100, digits=2))%** | [gₙ(0)]^Z₀ por iteración de `fgp` |
 	| **Generación mediana de extinción, Monte Carlo** | **$(txt_mediana_mc)** | El 50 % de las simulaciones se extinguió en esa generación o antes |
 	| **Generación mediana de extinción, teoría exacta** | **$(txt_mediana_teo)** | Menor n con [gₙ(0)]^Z₀ ≥ 1/2 |
 	| **Generación media de extinción, Monte Carlo** | **$(txt_media_mc)** | Promedio aritmético de los tiempos de extinción |
