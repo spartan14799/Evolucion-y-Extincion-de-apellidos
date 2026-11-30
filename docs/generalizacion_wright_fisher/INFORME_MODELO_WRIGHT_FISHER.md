@@ -315,7 +315,8 @@ Se tomaron los 10 apellidos más frecuentes de Colombia según el censo Forebear
 * **Fisher, R. A.** (1930). *The Genetical Theory of Natural Selection*. Clarendon Press, Oxford.
 * **Häggström, O.** (2002). *Finite Markov Chains and Algorithmic Applications*. Cambridge University Press.
 * **Kemeny, J. G., y Snell, J. L.** (1960). *Finite Markov Chains*. D. Van Nostrand Company, Princeton, NJ. Capítulo 6: *Lumpable Markov Chains*.
+* **Norris, J. R.** (1997). *Markov Chains*. Cambridge University Press.
 * **Roitershtein, A., Rastegar, R., Chapkin, R. S., e Ivanov, I.** (2023). *Extinction scenarios in evolutionary processes: a multinomial Wright-Fisher approach*. *Journal of Mathematical Biology*, 87(63). [DOI: 10.1007/s00285-023-01993-7](https://doi.org/10.1007/s00285-023-01993-7).
-* **Universidad Nacional de Colombia.** (s.f.). *Clasificación de estados de una Cadena de Markov*. Material docente del curso *Cadenas de Markov y Aplicaciones*, Departamento de Matemáticas.
+* **Garzón Merchán, M. J.** (2026). *Clasificación de estados de una Cadena de Markov*. Material docente del curso *Cadenas de Markov y Aplicaciones*, Departamento de Matemáticas, Universidad Nacional de Colombia.
 * **Wright, S.** (1931). *Evolution in Mendelian populations*. *Genetics*, 16(2), 97–159.
 * **Forebears.** (2014). *Most Common Colombian Surnames*. Datos de frecuencias antroponímicas en Colombia.
