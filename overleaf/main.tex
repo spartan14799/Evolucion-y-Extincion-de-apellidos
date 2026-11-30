@@ -1,4 +1,4 @@
-% !TeX program = pdflatex
+﻿% !TeX program = pdflatex
 % En Overleaf, seleccionar main.tex como documento principal y pdfLaTeX.
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
@@ -166,36 +166,42 @@ Las generaciones de una trayectoria se calculan en orden porque cada sorteo nece
 
 \clearpage
 \subsection{Cómo abrir y reproducir los cuadernos Pluto}\label{sec:pluto}
-Los cuadernos reúnen el desarrollo conceptual y computacional completo, los datos, las simulaciones y los controles interactivos. Cada archivo incorpora sus funciones y su entorno de paquetes. Los nombres de abajo enlazan a las copias exactas adjuntas al PDF. Las memorias y los resultados auxiliares están en el \href{https://github.com/spartan14799/Evolucion-y-Extincion-de-apellidos}{repositorio del proyecto}.
+Los cuadernos reúnen el desarrollo conceptual y computacional completo, los datos, las simulaciones y los controles interactivos. Cada archivo es autocontenido: incorpora su propio entorno de paquetes y no requiere descargar nada más del repositorio. Están disponibles en la \href{https://drive.google.com/drive/folders/1WNyyimW3YS3qmC1OR4modOVglmXgY230?usp=drive_link}{carpeta compartida de Drive} que acompaña a este informe, junto con un archivo \texttt{INSTRUCCIONES.md} con el procedimiento detallado.
 
 \begin{tabularx}{\linewidth}{@{}p{.28\linewidth}Y@{}}
 \toprule
-Linajes & \enlaceCuaderno{\objBGW}{bgw\_model.jl}{Guardar bgw_model.jl}\\
-Población finita & \enlaceCuaderno{\objWF}{wright\_fisher\_generalizado.jl}{Guardar wright_fisher_generalizado.jl}\\
+Cuaderno & Archivo en Drive\\
+\midrule
+Linajes (BGW) & \texttt{cuadernos/bgw\_model.jl}\\
+Población finita (Wright--Fisher) & \texttt{cuadernos/wright\_fisher\_generalizado.jl}\\
 \bottomrule
 \end{tabularx}
 
-\textbf{1. Guardar los archivos.} Descargue el PDF y haga doble clic en cada nombre en un lector compatible, o abra el panel \emph{Archivos adjuntos} y elija \emph{Guardar}. Si el visor del navegador oculta los adjuntos, abra el PDF en un lector de escritorio. También encontrará ambos archivos en \texttt{cuadernos/} dentro del proyecto de Overleaf. Consérvelos con su extensión \texttt{.jl} en una misma carpeta.
+\textbf{1. Descargar los archivos.} Abra la carpeta de Drive compartida. Descargue la carpeta \texttt{cuadernos/} y la carpeta \texttt{entorno-pluto/} (vacía) en la misma ubicación de su computador, por ejemplo \texttt{Escritorio/Entrega-Final/}. Conserve la extensión \texttt{.jl}; no abra los archivos con doble clic.
 
-\textbf{2. Instalar la versión de Julia del proyecto.} Siga el \href{https://julialang.org/downloads/}{instalador oficial de Julia para su sistema}, que incluye el gestor \texttt{juliaup}. Cierre y vuelva a abrir la terminal después de instalarlo. Abra una terminal en la carpeta donde guardó los cuadernos y ejecute estas dos líneas, una a la vez. La segunda abre la consola de Julia con los hilos disponibles.
+\textbf{2. Instalar Julia.} Si no tiene Julia instalado, descárguelo desde \url{https://julialang.org/downloads/}. El instalador incluye el gestor \texttt{juliaup}. Cierre y vuelva a abrir la terminal tras instalarlo y ejecute:
 \begin{comandos}
 juliaup add 1.12.7
-julia +1.12.7 --threads=auto
 \end{comandos}
 
-\textbf{3. Instalar y abrir Pluto.} Cuando aparezca el indicador \texttt{julia>}, ejecute las cuatro líneas siguientes. La carpeta \texttt{entorno-pluto} guarda la instalación local del editor. En sesiones posteriores basta con volver a esa carpeta de trabajo, activar el entorno y cargar Pluto. La línea \texttt{Pkg.add} solo se necesita la primera vez.
+\textbf{3. Instalar Pluto (solo la primera vez).} Abra una terminal en la carpeta donde descargó los archivos del Drive y ejecute:
+\begin{comandos}
+julia +1.12.7 --threads=auto
+\end{comandos}
+Cuando aparezca el indicador \texttt{julia>}, copie y ejecute estas líneas una a una:
 \begin{comandos}
 import Pkg; Pkg.activate("entorno-pluto")
 Pkg.add(Pkg.PackageSpec(name="Pluto", version="1.1.0"))
 using Pluto
 Pluto.run(threads=Threads.nthreads())
 \end{comandos}
+La carpeta \texttt{entorno-pluto} guarda la instalación local de Pluto. En sesiones posteriores omita la línea \texttt{Pkg.add}.
 
-\textbf{4. Ejecutar un cuaderno.} Pluto abre su página en el navegador. Si la pestaña tarda en aparecer, copie la dirección local que muestra la terminal. En \emph{Open a notebook}, seleccione el archivo o pegue su ruta completa. Pulse \emph{Run notebook code} si aparece la vista previa. Deje la terminal abierta mientras trabaja. La primera ejecución necesita internet para descargar y precompilar los paquetes y el motor gráfico. El cuaderno BGW también enlaza una ilustración en línea. Puede abrir el segundo archivo desde la misma página inicial de Pluto.
+\textbf{4. Abrir un cuaderno.} Pluto abre una pestaña en el navegador. Si no aparece, copie la dirección \texttt{http://localhost:...} de la terminal. En \emph{Open a notebook} pegue la ruta completa al archivo que desea ver y pulse \emph{Run notebook code} si aparece la vista previa. La primera ejecución descarga y precompila los paquetes; puede tardar varios minutos. Deje la terminal abierta. Puede abrir el segundo cuaderno desde la misma página inicial de Pluto.
 
-\textbf{5. Verificar un resultado.} En la Parte III de BGW, elija Rodríguez, \(\lambda=0{,}5\), generación 20, 100 simulaciones y semilla 42. La tabla debe mostrar 68 extinciones acumuladas. En la Parte III de Wright--Fisher, elija diez apellidos, \(\alpha=1{,}01\) y generación 500. Active \emph{Repetir el escenario elegido} para regenerar el lote y ver las \(2\,000\) fijaciones de Rodríguez. Al cambiar un control, Pluto recalcula las celdas que dependen de él.
+\textbf{5. Verificar un resultado.} En la Parte III de BGW, elija Rodríguez, \(\lambda=0{,}5\), generación 20, 100 simulaciones y semilla 42. La tabla debe mostrar 68 extinciones acumuladas. En Wright--Fisher, elija diez apellidos, \(\alpha=1{,}01\) y generación 500, y active \emph{Repetir el escenario elegido}: Rodríguez debe haberse fijado en las \(2\,000\) réplicas. Al mover cualquier control, Pluto recalcula automáticamente las celdas que dependen de él.
 
-\nota{Los manifiestos se generaron con Julia 1.12.7 y fijan \texttt{Distributions} 0.25.134, \texttt{Plots} 1.41.7 y \texttt{PlutoUI} 0.7.84. Ambos cuadernos usan las bibliotecas estándar \texttt{Random}, \texttt{Printf}, \texttt{Markdown} e \texttt{InteractiveUtils}. Wright--Fisher usa además \texttt{LinearAlgebra} y \texttt{Statistics}. Pluto instala el entorno incorporado en cada archivo \parencite{pluto}.}
+\nota{Los manifiestos se generaron con Julia 1.12.7 y fijan \texttt{Distributions} 0.25.134, \texttt{Plots} 1.41.7 y \texttt{PlutoUI} 0.7.84. Ambos cuadernos usan las bibliotecas estándar \texttt{Random}, \texttt{Printf}, \texttt{Markdown} e \texttt{InteractiveUtils}. Wright--Fisher usa además \texttt{LinearAlgebra} y \texttt{Statistics}. Pluto instala el entorno incorporado en cada archivo \parencite{pluto}. El código fuente completo está en el \href{https://github.com/spartan14799/Evolucion-y-Extincion-de-apellidos}{repositorio del proyecto}.}
 
 \clearpage
 \section{Resultados de las simulaciones y análisis}
