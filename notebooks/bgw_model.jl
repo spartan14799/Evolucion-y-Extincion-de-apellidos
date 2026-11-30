@@ -99,21 +99,19 @@ TableOfContents(title = "Índice", indent = true, depth = 5, aside = true)
 
 # ╔═╡ 00000002-0002-0002-0002-000000000002
 md"""
-# Modelo de Bienaymé–Galton–Watson (PBGW)
+# Modelo de Bienaymé-Galton-Watson (PBGW)
 ## ¿Se extinguirá un apellido? Un proceso de ramificación visto como cadena de Markov
 
 ---
 
-**La pregunta.** Si un apellido pasa de padres a hijos varones, ¿desaparece o sobrevive con el tiempo? Esta pregunta, planteada para los apellidos aristocráticos del siglo XIX, dio origen al **proceso de ramificación de Bienaymé–Galton–Watson** (PBGW). Bienaymé lo formuló en 1845 y, de forma independiente, Galton y Watson en 1875.
+Si un apellido pasa de padres a hijos, ¿desaparece o sobrevive con el tiempo? Esta pregunta, planteada para los apellidos aristocráticos del siglo XIX, dio origen al **proceso de ramificación de Bienaymé-Galton-Watson** (PBGW). Bienaymé lo formuló en 1845 y, de forma independiente, Galton y Watson en 1875.
 
 **La idea en cuatro pasos.**
 
-1. Cada portador del apellido tiene un número **aleatorio** de hijos varones, que heredarán el apellido.
+1. Cada portador del apellido tiene un número **aleatorio** de hijos, que heredarán el apellido.
 2. En cada generación contamos cuántos portadores hay: $Z_0, Z_1, Z_2, \dots$
 3. Si algún $Z_n$ llega a $0$, el apellido **se extingue** y no vuelve a aparecer.
-4. Casi todo depende de un único número, la **media de hijos varones por portador** ($m$): si $m \le 1$ la extinción es segura; si $m > 1$, el apellido puede sobrevivir.
-
-**Cómo está organizado el cuaderno.**
+4. Casi todo depende de un único número, la **media de hijos por portador** ($m$): si $m \le 1$ la extinción es segura; si $m > 1$, el apellido puede sobrevivir.
 
 | Parte | Qué contiene |
 |:--|:--|
@@ -121,21 +119,7 @@ md"""
 | **II. Análisis interactivo** | Experimentos con la ley de descendencia, contrastados con las funciones del proyecto (`src/markovModels.jl` y `src/numericalMethods.jl`) y con simulación Monte Carlo |
 | **III. Aplicación a Colombia** | Cuándo se extinguirían los diez apellidos más frecuentes del país |
 
-Cada parte tiene **sus propios controles** (sliders): moverlos solo cambia las gráficas de esa parte. El **índice** de la derecha permite saltar a cualquier sección.
 
-**Contenido de la Parte I.**
-
-| Sección | Tema |
-|:--|:--|
-| 1 | Definición del proceso y notación |
-| 2 | El PBGW como cadena de Markov: estados, distribución inicial y matriz $P$ (con visualización interactiva) |
-| 3 | La función generadora de probabilidad |
-| 4 | Iteración de la FGP y ley de $Z_n$ |
-| 5 | Probabilidad de extinción y regímenes |
-| 6 | Clasificación de estados y comportamiento asintótico |
-| 7 | Truncamiento del espacio de estados y métodos numéricos |
-| 8 | Supuestos y limitaciones del modelo aplicado a apellidos |
-| 9 | Referencias |
 """
 
 # ╔═╡ 00000002-0002-0002-0002-000000000074
@@ -144,24 +128,22 @@ md"""
 
 ## Parte I. Fundamento teórico
 
-Esta parte explica el modelo paso a paso. Si prefieres verlo en acción, puedes saltar a la sección 2.6 (la cadena en vivo) o a la Parte II, y volver aquí cuando necesites una definición.
-
 ### 1. Definición del proceso
 
-!!! tip "En palabras simples"
-    Imagina una generación de portadores del apellido. Cada uno tiene, al azar, cierto número de hijos varones (quizá ninguno). La siguiente generación está formada por todos esos hijos juntos, y el proceso se repite. $Z_n$ es el tamaño de la generación $n$.
+!!! tip "Intuición"
+    Imaginemos una generación de portadores del apellido. Cada uno tiene, al azar, cierto número de hijos (quizá ninguno). La siguiente generación está formada por todos esos hijos juntos, y el proceso se repite. $Z_n$ es el tamaño de la generación $n$.
 
 Sea $\{X_{n,i}\}_{n \ge 0,\; i \ge 1}$ una familia de variables aleatorias independientes e idénticamente distribuidas (i.i.d.) con valores en $\mathbb{N} = \{0, 1, 2, \dots\}$ y ley común
 
 $$p_k = \mathbb{P}(X = k), \qquad k \ge 0, \qquad \sum_{k \ge 0} p_k = 1 .$$
 
-A $\{p_k\}$ se le llama **ley de descendencia**. La variable $X_{n,i}$ es el número de hijos del individuo $i$ de la generación $n$. El **proceso de Bienaymé–Galton–Watson** es la sucesión $\{Z_n\}_{n \ge 0}$ definida por recurrencia:
+A $\{p_k\}$ se le llama **ley de descendencia**. La variable $X_{n,i}$ es el número de hijos del individuo $i$ de la generación $n$. El **proceso de Bienaymé-Galton-Watson** es la sucesión $\{Z_n\}_{n \ge 0}$ definida por recurrencia:
 
 $$Z_0 = z_0, \qquad Z_{n+1} = \sum_{i=1}^{Z_n} X_{n,i}, \qquad n \ge 0,$$
 
 con la convención de que una suma vacía vale $0$. $Z_n$ es el número de individuos de la generación $n$; para nuestro caso, el número de portadores del apellido.
 
-**Observación (qué es y qué no es la cadena de Markov).** El objeto a analizar como cadena de Markov no es el árbol genealógico completo, sino la sucesión de **tamaños generacionales** $\{Z_n\}$. El árbol contiene más información (quién es hijo de quién), que es irrelevante para la pregunta de extinción.
+**Observación (qué es y qué no es la cadena de Markov).** El objeto a analizar como cadena de Markov no es el árbol genealógico completo, sino la sucesión de **tamaños generacionales** $\{Z_n\}$. El árbol contiene más información (quién es hijo de quién), que está fuera del alcance de la pregunta de extinción.
 
 **Hipótesis.**
 
@@ -188,10 +170,8 @@ con la convención de que una suma vacía vale $0$. $Z_n$ es el número de indiv
 md"""
 ### 2. El PBGW como cadena de Markov
 
-!!! tip "En palabras simples"
-    Una cadena de Markov es un proceso sin memoria: para saber qué pasará en la siguiente generación solo importa **cuántos portadores hay hoy**, no cómo se llegó a esa cifra. Toda la información se resume en una tabla, la **matriz de transición** $P$: la fila indica cuántos portadores hay hoy y la columna, cuántos habrá en la siguiente generación.
-
-Una cadena de Markov homogénea en tiempo discreto queda completamente caracterizada por tres objetos: el **espacio de estados**, la **distribución inicial** y la **matriz de transición**.
+!!! tip "Intuición"
+    Una cadena de Markov es un proceso sin memoria: para saber qué pasará en la siguiente generación solo importa **cuántos portadores hay hoy**. Toda la información en la **matriz de transición** $P$: la fila indica cuántos portadores hay hoy y la columna, cuántos habrá en la siguiente generación.
 
 #### 2.1 Espacio de estados
 
@@ -201,7 +181,7 @@ donde el estado $i$ significa "la generación actual tiene exactamente $i$ indiv
 
 #### 2.2 Distribución inicial
 
-El proceso comienza con $z_0$ individuos de forma determinista, así que la distribución inicial es concentrar toda la probabilidad en $z_0$:
+El proceso comienza con $z_0$ individuos, así que la distribución inicial es concentrar toda la probabilidad en $z_0$:
 
 $$\mu_0 = \delta_{z_0}, \qquad \text{es decir,} \qquad \mathbb{P}(Z_0 = z_0) = 1 .$$
 
@@ -250,8 +230,6 @@ Además, la cadena tiene la **propiedad de ramificación**: partiendo de $i$ ind
 # ╔═╡ 00000002-0002-0002-0002-000000000084
 md"""
 #### 2.6 Visualización interactiva de la matriz $P$ y de la cadena
-
-Las celdas siguientes muestran de forma explícita la matriz de transición truncada (sección 7.1), el grafo de estados y la evolución de la distribución $\pi_n = \pi_0 P^n$ (sección 2.5). Los controles de esta sección son propios y no dependen de las Partes II ni III: la tasa de natalidad $\lambda$ (descendencia Poisson), el tope de estados $M$, el estado inicial $Z_0$ y la generación $n$. Para ver el contraste, prueba un valor de $\lambda$ menor que $1$ y otro mayor que $1$, y observa hacia dónde se acumula la probabilidad.
 
 ##### 2.6.1 Parámetros de la cadena
 """
@@ -307,7 +285,7 @@ begin
 	etiquetas_estados = [string(i) for i in 0:M_dim]
 	etiquetas_estados[end] = "$(M_dim)+"
 
-	# Paleta cálida y clara para garantizar máximo contraste con el texto negro
+	# Paleta 
 	cmap_mat_markov = cgrad([:white, "#fef08a", "#fdba74", "#f87171", "#ef4444"], [0.0, 0.05, 0.35, 0.7, 1.0])
 	fsize_p = M_dim <= 8 ? 10 : 8
 
@@ -345,10 +323,10 @@ begin
 	md"""
 	##### 2.6.3 Interpretación directa de la matriz
 
-	- **Fila cero.** Es $[1.00, 0.00, 0.00, \ldots]$ y representa el **pozo absorbente**: una vez que el apellido llega a 0 portadores, nunca sale.
+	- **Fila cero.** Es $[1.00, 0.00, 0.00, \ldots]$ y representa el **estado absorbente**: una vez que el apellido llega a 0 portadores, nunca sale.
 	- **Filas $i > 0$.** Entrada $\left(i,j\right)$ = probabilidad de pasar de $i$ a $j$ personas en la siguiente generación. Cada fila suma 1 (error numérico máximo: $(error_txt)).
 	- **Última fila y última columna ("$M+$").** La última columna acumula la probabilidad de alcanzar $M$ o más portadores. Los valores menores que 0.005 se muestran como 0.00.
-	- **Sesgo hacia la izquierda.** Cuando $\lambda < 1$, la masa de cada fila se concentra a la izquierda de la diagonal (hacia números menores de portadores), lo que empuja sistemáticamente la distribución hacia el estado 0. Si $\lambda > 1$, la masa se desplaza hacia la derecha.
+	- **Sesgo hacia la izquierda.** Cuando $\lambda < 1$, la masa de cada fila se concentra a la izquierda de la diagonal (hacia números menores de portadores), lo que empuja la distribución hacia el estado cero. Si $\lambda > 1$, la masa se desplaza hacia la derecha.
 	"""
 end
 
@@ -359,149 +337,11 @@ md"""
 Cada círculo es un estado (número de portadores) y cada flecha, una transición de una generación con su probabilidad. En rojo, el camino hacia la extinción; en naranja, la disminución sin llegar a $0$; en azul, el crecimiento; y una flecha que vuelve al mismo círculo indica que el tamaño no cambia.
 """
 
-# ╔═╡ 00000002-0002-0002-0002-000000000073
-begin
-	# Modelo de juguete para el grafo: estados 0, 1, 2, 3+ (M = 3), con la misma
-	# función que construye la matriz de la sección anterior
-	M_toy = 3
-	P_toy = matriz_transicion_truncada(lambda_markov_slider, M_toy)
+# ╔═╡ 7ed37ea7-5801-4fdd-bbf5-f0ae8dac704b
+md"""
+![Grafo de transición](https://i.imgur.com/KtCf17s.png)
+"""
 
-	# ── Geometría, en coordenadas de datos (aspect_ratio = :equal da círculos reales) ──
-	xs_toy = [0.0, 3.6, 7.2, 10.8]                  # centros de los nodos (todos en y = 0)
-	r_nodo = 0.62                                   # radio de los nodos
-	nombres_toy = ["0", "1", "2", "3+"]
-	colores_nodos = ["#e53935", "#1e88e5", "#1e88e5", "#8e24aa"]
-	umbral_prob = 0.025                             # no se dibujan transiciones menos probables
-
-	# Alturas de los arcos según la distancia d = |j - i| entre nodos
-	altura_arco_sup(d) = d == 1 ? 0.95 : 2.45 + 0.6 * (d - 2)   # los de d ≥ 2 pasan por encima de los autolazos
-	altura_arco_inf(d) = 0.95 + 0.6 * (d - 1)
-	# Ángulo (en grados) con que el arco sale/llega al borde del nodo; varía con d para
-	# que las puntas de flecha que llegan al mismo nodo no se superpongan. Los arcos
-	# inferiores usan un paso mayor porque en esa mitad no hay autolazos.
-	angulo_borde_sup(d) = 22.0 + 22.0 * (d - 1)
-	angulo_borde_inf(d) = 22.0 + 22.0 * (d - 1)
-
-	# Cabeza de flecha triangular con la punta en (tx, ty) y dirección unitaria (ux, uy)
-	function cabeza_flecha(tx, ty, ux, uy; largo = 0.26, semiancho = 0.12)
-		bx, by = tx - ux * largo, ty - uy * largo
-		return Shape([tx, bx - uy * semiancho, bx + uy * semiancho],
-		             [ty, by + ux * semiancho, by - ux * semiancho])
-	end
-
-	# Arco de Bézier cuadrático entre dos puntos del borde de los nodos, con flecha
-	# en el destino. `h` es la altura (con signo) del vértice del arco.
-	function dibujar_arco!(plt, xs, ys, xe, ye, h, col, lw, prob, etiqueta_dentro)
-		cx = (xs + xe) / 2
-		cy = 2 * h - ys                              # punto de control: el vértice del arco queda en y = h
-		bez(t) = ((1 - t)^2 * xs + 2 * (1 - t) * t * cx + t^2 * xe,
-		          (1 - t)^2 * ys + 2 * (1 - t) * t * cy + t^2 * ye)
-		largo_flecha = 0.26
-		# Se recorta la curva donde empieza la cabeza de la flecha
-		t_corte = 1.0
-		for t in range(1.0, 0.5, length = 200)
-			px, py = bez(t)
-			if hypot(px - xe, py - ye) >= 0.8 * largo_flecha
-				t_corte = t
-				break
-			end
-		end
-		ts_c = range(0.0, t_corte, length = 60)
-		pts = [bez(t) for t in ts_c]
-		plot!(plt, first.(pts), last.(pts), color = col, linewidth = lw, alpha = 0.85, label = false)
-		# La tangente en t = 1 es (E − control)
-		tx, ty = xe - cx, ye - cy
-		L = hypot(tx, ty)
-		plot!(plt, cabeza_flecha(xe, ye, tx / L, ty / L; largo = largo_flecha),
-		      color = col, linecolor = col, linewidth = 1, alpha = 0.95, label = false)
-		# Etiqueta en el vértice del arco, del lado de dentro (hacia el eje) o de fuera
-		signo = h > 0 ? 1.0 : -1.0
-		desplaza = etiqueta_dentro ? -0.27 * signo : 0.30 * signo
-		annotate!(plt, cx, h + desplaza,
-		          text(@sprintf("%.2f", prob), 8, :center, col, fuente_negrita))
-	end
-
-	# Autolazo sobre el nodo (cx, cy): circunferencia de radio r_l que corta el borde
-	# del nodo, recorrida en sentido antihorario, con la flecha entrando al nodo
-	function dibujar_autolazo!(plt, cx, cy, col, lw, prob)
-		d_l, r_l = 0.80, 0.42
-		# Ángulo θ0 donde la circunferencia del lazo corta el borde del nodo:
-		# |(r_l cos θ, d_l + r_l sin θ)| = r_nodo  ⇒  sin θ0 = (r_nodo² − r_l² − d_l²) / (2 d_l r_l)
-		θ0 = asin((r_nodo^2 - r_l^2 - d_l^2) / (2 * d_l * r_l))
-		θ1 = π - θ0                                   # extremo final (lado izquierdo del nodo)
-		largo_flecha = 0.22
-		θ_corte = θ1 - 0.8 * largo_flecha / r_l       # recorte de la curva donde empieza la flecha
-		thetas = range(θ0, θ_corte, length = 60)
-		plot!(plt, cx .+ r_l .* cos.(thetas), cy .+ d_l .+ r_l .* sin.(thetas),
-		      color = col, linewidth = lw, alpha = 0.85, label = false)
-		# Punta de flecha en el extremo θ1, tangente al sentido antihorario (−sin θ, cos θ)
-		tipx, tipy = cx + r_l * cos(θ1), cy + d_l + r_l * sin(θ1)
-		plot!(plt, cabeza_flecha(tipx, tipy, -sin(θ1), cos(θ1); largo = largo_flecha, semiancho = 0.11),
-		      color = col, linecolor = col, linewidth = 1, alpha = 0.95, label = false)
-		annotate!(plt, cx, cy + d_l + r_l + 0.30,
-		          text(@sprintf("%.2f", prob), 8, :center, col, fuente_negrita))
-	end
-
-	# ── Selección de las transiciones a dibujar y límites verticales de la figura ──
-	hay_arco_sup_largo = any(P_toy[i + 1, j + 1] > umbral_prob for i in 0:M_toy for j in 0:M_toy if j - i >= 2)
-	d_inf_max = maximum([i - j for i in 0:M_toy for j in 0:M_toy if i > j && P_toy[i + 1, j + 1] > umbral_prob]; init = 1)
-	y_top = hay_arco_sup_largo ? 3.2 : 2.3
-	y_bot = -(altura_arco_inf(d_inf_max) + 0.55)
-	x_lo, x_hi = -1.5, 12.3
-
-	p_diag_markov = plot(
-		xlims = (x_lo, x_hi), ylims = (y_bot, y_top),
-		aspect_ratio = :equal,
-		title = "Grafo dirigido de transiciones (M = 3, λ = $(@sprintf("%.2f", lambda_markov_slider)))",
-		legend = false, grid = false, framestyle = :none,
-		size = (940, round(Int, 940 * (y_top - y_bot) / (x_hi - x_lo)) + 70)
-	)
-
-	# Se dibujan primero las transiciones y luego los nodos (que tapan los extremos)
-	for i in 0:M_toy
-		for j in 0:M_toy
-			prob = P_toy[i + 1, j + 1]
-			prob > umbral_prob || continue
-			if i == j
-				# Autolazo: rojo grueso en el estado absorbente, gris en los demás
-				dibujar_autolazo!(p_diag_markov, xs_toy[i + 1], 0.0,
-				                  i == 0 ? "#e53935" : "#757575", i == 0 ? 2.5 : 1.5, prob)
-			elseif j > i
-				# Crecimiento: arco superior azul
-				d = j - i
-				a = deg2rad(angulo_borde_sup(d))
-				xs, ys = xs_toy[i + 1] + r_nodo * cos(a), r_nodo * sin(a)
-				xe, ye = xs_toy[j + 1] + r_nodo * cos(π - a), r_nodo * sin(π - a)
-				dibujar_arco!(p_diag_markov, xs, ys, xe, ye, altura_arco_sup(d),
-				              "#1e88e5", 1.2 + 3.0 * prob, prob, d == 1)
-			else
-				# Decaimiento: arco inferior; rojo si llega a la extinción, naranja en otro caso
-				d = i - j
-				a = deg2rad(angulo_borde_inf(d))
-				xs, ys = xs_toy[i + 1] + r_nodo * cos(π + a), -r_nodo * sin(a)
-				xe, ye = xs_toy[j + 1] + r_nodo * cos(-a), -r_nodo * sin(a)
-				dibujar_arco!(p_diag_markov, xs, ys, xe, ye, -altura_arco_inf(d),
-				              j == 0 ? "#e53935" : "#e65100", 1.2 + 3.5 * prob, prob, true)
-			end
-		end
-	end
-
-	# Nodos: círculos blancos con borde de color y etiqueta centrada
-	θc = range(0, 2π, length = 80)
-	for idx in 1:(M_toy + 1)
-		x0 = xs_toy[idx]
-		plot!(p_diag_markov, Shape(x0 .+ r_nodo .* cos.(θc), r_nodo .* sin.(θc)),
-		      fillcolor = :white, linecolor = colores_nodos[idx], linewidth = 3.5, label = false)
-		if idx == 1
-			annotate!(p_diag_markov, x0, 0.16, text("0", 13, :center, :black, fuente_negrita))
-			annotate!(p_diag_markov, x0, -0.24, text("extinto", 8, :center, :black, fuente_negrita))
-		else
-			annotate!(p_diag_markov, x0, 0.0, text(nombres_toy[idx], 13, :center, :black, fuente_negrita))
-		end
-	end
-
-	p_diag_markov
-end
 
 # ╔═╡ 00000002-0002-0002-0002-000000000088
 md"""
@@ -538,10 +378,10 @@ begin
 		ylabel = "Probabilidad πₙ(k)",
 		title = "Distribución πₙ en la generación n = $(gen_pi_slider) (Z₀ = $(z0_c))",
 		color = colores_pi, alpha = 0.85, legend = false,
-		ylims = (0.0, 1.15), size = (800, 400)
+		ylims = (0.0, 1.15), size = (680, 420)
 	)
 
-	# Porcentaje sobre las barras con masa apreciable
+	# Porcentaje sobre las barras
 	for (k, p_val) in zip(0:M_curr, pi_n)
 		if p_val > 0.015
 			annotate!(p_bar_pi, k, p_val + 0.04, text(@sprintf("%.1f%%", p_val * 100), 8, :center, :black, fuente_negrita))
@@ -619,7 +459,7 @@ begin
 		xlabel = "Generación (n)", ylabel = "Probabilidad acumulada P(Zₙ = 0)",
 		title = "Curva de absorción: ¿con qué rapidez cae la cadena al estado 0?",
 		label = "Cadena truncada (matriz P)", color = :red, linewidth = 3,
-		size = (800, 460), ylims = (0.0, 1.05), grid = true,
+		size = (680, 420), ylims = (0.0, 1.05), grid = true,
 		legend = :outerbottom, legend_columns = 2
 	)
 	plot!(p_ext_acum, gens_curva_p, prob_ext_exacta,
@@ -633,8 +473,8 @@ end
 md"""
 ### 3. La función generadora de probabilidad (FGP)
 
-!!! tip "En palabras simples"
-    La FGP es una forma compacta de guardar la ley de descendencia: un polinomio cuyos coeficientes son las probabilidades de tener $0, 1, 2, \dots$ hijos. Su gran ventaja es que **sumar** variables independientes equivale a **multiplicar** polinomios, y eso permite calcular casi todo lo que necesitamos sin hacer convoluciones a mano.
+!!! tip "Intuición"
+    La FGP es una forma compacta de guardar la ley de descendencia: un polinomio cuyos coeficientes son las probabilidades de tener $0, 1, 2, \dots$ hijos. Su gran ventaja es que **sumar** variables independientes equivale a **multiplicar** polinomios, y eso permite calcular todo lo que necesitamos sin hacer convoluciones a mano.
 
 #### 3.1 Definición
 
@@ -642,9 +482,9 @@ Para una variable aleatoria $X$ con valores en $\mathbb{N}$ y $p_k = \mathbb{P}(
 
 $$g(t) = \mathbb{E}[t^X] = \sum_{k=0}^{\infty} p_k\, t^k, \qquad t \in [0,1].$$
 
-Es una serie de potencias cuyos **coeficientes son las probabilidades**: contiene exactamente la misma información que la sucesión $\left(p_0, p_1, p_2, \dots\right)$, escrita como un polinomio. La variable $t$ no representa ningún valor aleatorio: solo marca la posición $k$ de cada coeficiente.
+Es una serie de potencias cuyos **coeficientes son las probabilidades**: contiene exactamente la misma información que la sucesión $\left(p_0, p_1, p_2, \dots\right)$, escrita como un polinomio.
 
-#### 3.2 Propiedades que se leen directamente
+#### 3.2 Propiedades
 
 | Propiedad | Consecuencia |
 |:--|:--|
@@ -659,7 +499,7 @@ Si $X$ e $Y$ son independientes,
 
 $$\mathbb{E}\big[t^{X+Y}\big] = \mathbb{E}\big[t^{X}\, t^{Y}\big] = \mathbb{E}\big[t^{X}\big]\,\mathbb{E}\big[t^{Y}\big].$$
 
-La FGP de la suma es el producto de las FGP. Al multiplicar dos polinomios se multiplica cada término del primero por cada término del segundo y los **exponentes se suman**: el exponente $a + b$ representa "$a$ hijos del primer individuo más $b$ hijos del segundo". Al agrupar términos semejantes, el coeficiente de $t^j$ reúne (con sus probabilidades) todas las parejas que suman $j$. Por eso multiplicar polinomios equivale a convolucionar leyes.
+La FGP de la suma es el producto de las FGP. Al multiplicar dos polinomios se multiplica cada término del primero por cada término del segundo y los **exponentes se suman**: el exponente $a + b$ representa "$a$ hijos del primer individuo más $b$ hijos del segundo". Al agrupar términos semejantes, el coeficiente de $t^j$ reúne (con sus probabilidades) todas las parejas que suman $j$. 
 
 #### 3.4 La fila $i$ de $P$ sale de $g(t)^i$
 
@@ -667,9 +507,9 @@ Dado $Z_n = i$, la siguiente generación es la suma de $i$ copias independientes
 
 $$\sum_{j \ge 0} P(i,j)\, t^j = \big[g(t)\big]^{i}.$$
 
-**Receta para obtener la fila $i$:** (1) escribir $g(t) = \sum_k p_k t^k$; (2) calcular el polinomio $[g(t)]^i$; (3) leer como $P(i,j)$ el coeficiente de $t^j$. Si $X$ pertenece a una familia cerrada bajo sumas (Bernoulli, Poisson, binomial negativa), el paso (2) puede omitirse: la suma de $i$ copias pertenece a la misma familia.
+**Cómo obtenemos la fila $i$:** (1) escribir $g(t) = \sum_k p_k t^k$; (2) calcular el polinomio $[g(t)]^i$; (3) leer como $P(i,j)$ el coeficiente de $t^j$. Si $X$ pertenece a una familia cerrada bajo sumas (Bernoulli, Poisson, binomial negativa), el paso (2) puede omitirse: la suma de $i$ copias pertenece a la misma familia.
 
-#### 3.5 Ejemplo resuelto: descendencia uniforme en $\{0, 1, 2\}$
+#### 3.5 Ejemplo: descendencia uniforme en $\{0, 1, 2\}$
 
 Aquí $p_0 = p_1 = p_2 = 1/3$ y $g(t) = \tfrac13 (1 + t + t^2)$. La media es $m = 1$ (caso crítico). Los polinomios de las primeras filas son:
 
@@ -679,7 +519,7 @@ Aquí $p_0 = p_1 = p_2 = 1/3$ y $g(t) = \tfrac13 (1 + t + t^2)$. La media es $m 
 | 2 | $1 + 2t + 3t^2 + 2t^3 + t^4$ | $9$ |
 | 3 | $1 + 3t + 6t^2 + 7t^3 + 6t^4 + 3t^5 + t^6$ | $27$ |
 
-Para $i = 2$ hay $3 \times 3 = 9$ combinaciones equiprobables $\left(a,b\right)$ de hijos de cada individuo. Las parejas cuyo total es $0, 1, 2, 3, 4$ son $1, 2, 3, 2, 1$ respectivamente; de ahí los coeficientes de la segunda fila. Si se agrupa en un último estado "$3$ o más" todo lo que supera $2$ (truncamiento con $M = 3$), la matriz de transición es
+Para $i = 2$ hay $3 \times 3 = 9$ combinaciones igualmente probables $\left(a,b\right)$ de hijos de cada individuo. Las parejas cuyo total es $0, 1, 2, 3, 4$ son $1, 2, 3, 2, 1$ respectivamente; de ahí los coeficientes de la segunda fila. Si se agrupa en un último estado "$3$ o más" todo lo que supera $2$ (truncamiento con $M = 3$), la matriz de transición es
 
 $$P = \begin{pmatrix}
 1 & 0 & 0 & 0 \\
@@ -698,9 +538,9 @@ con $\mu_0 = (0, 1, 0, 0)$ si se parte de un individuo. La última entrada de la
 
 # ╔═╡ 00000002-0002-0002-0002-000000000077
 md"""
-### 4. Iteración de la FGP y ley de $Z_n$
+### 4. Iteración de la FGP
 
-!!! tip "En palabras simples"
+!!! tip "Intuición"
     Para describir la generación $n$ basta aplicar la FGP $n$ veces seguidas, $g \circ g \circ \cdots \circ g$: es repetir el mismo paso generación tras generación. De ahí salen la media, la varianza y la probabilidad de que el apellido ya se haya extinguido en la generación $n$.
 
 #### 4.1 Teorema (iteración)
@@ -716,40 +556,13 @@ $$g_1 = g, \qquad g_{n+1} = g_n \circ g = g \circ g_n, \qquad \text{es decir,} \
 
 Si $Z_0 = z_0$, por la propiedad de ramificación $\mathbb{E}[s^{Z_n}] = g_n(s)^{z_0}$.
 
-#### 4.2 Momentos
-
-Derivando $g_n(s) = g\big(g_{n-1}(s)\big)$ en $s = 1$ y usando $g_{n-1}(1) = 1$ resulta $g_n'(1) = g'(1)\, g_{n-1}'(1) = m\, g_{n-1}'(1)$. De aquí,
-
-$$\mathbb{E}[Z_n] = z_0\, m^{n}, \qquad \mathrm{Var}(Z_n) = \begin{cases} z_0\,\sigma^2\, m^{n-1}\,\dfrac{m^{n} - 1}{m - 1}, & m \ne 1, \\[2mm] z_0\,\sigma^2\, n, & m = 1. \end{cases}$$
-
-La media decae o crece de forma geométrica con razón $m$; es lo que representa la curva discontinua $\mathbb{E}[Z_n] = Z_0\,\lambda^n$ en la gráfica de trayectorias en escala logarítmica.
-
-#### 4.3 Distribución exacta del tiempo de extinción
-
-Como $0$ es absorbente, $\{T \le n\} = \{Z_n = 0\}$ y, por la propiedad de ramificación,
-
-$$\mathbb{P}(T \le n) = \mathbb{P}(Z_n = 0) = \big[g_n(0)\big]^{z_0}.$$
-
-La fórmula es **exacta** y se evalúa con $n$ aplicaciones de `fgp` a partir de $0$, mediante $g_{n+1}(0) = g\big(g_n(0)\big)$. El cuaderno la usa para contrastar la simulación Monte Carlo con la teoría.
-
-#### 4.4 Orden de magnitud del tiempo de extinción (caso subcrítico)
-
-Si $m < 1$ y $\mathbb{E}[X \ln X] < \infty$ (condición que cumple la ley de Poisson), existe una constante $c > 0$ tal que $1 - g_n(0) \sim c\, m^{n}$ cuando $n \to \infty$ (Athreya y Ney, 1972). Entonces
-
-$$\mathbb{P}(T \le n) = \big(1 - (1 - g_n(0))\big)^{z_0} \approx \exp\!\big(-z_0\, c\, m^{n}\big),$$
-
-y la mediana de $T$ cumple $z_0\, c\, m^{n} \approx \ln 2$, es decir,
-
-$$T_{\text{med}} \approx \frac{\ln z_0}{\ln(1/m)} + \frac{\ln(c/\ln 2)}{\ln(1/m)} .$$
-
-El término dominante, $\ln z_0 / \ln(1/m)$, es el que el cuaderno usa como "aproximación determinista"; la constante $c$ depende de la ley y aporta un desplazamiento de orden uno. **El tiempo de extinción crece con el logaritmo de la población inicial:** multiplicar $z_0$ por $k$ añade aproximadamente $\ln k / \ln(1/m)$ generaciones.
 """
 
 # ╔═╡ 00000002-0002-0002-0002-000000000003
 md"""
 ### 5. Probabilidad de extinción y regímenes
 
-!!! tip "En palabras simples"
+!!! tip "Intuición"
     La probabilidad de extinción $q$ es la **menor solución** de la ecuación $g(s) = s$. Si cada portador tiene en promedio $m \le 1$ hijos, la extinción es segura ($q = 1$). Si $m > 1$, hay una probabilidad positiva, $1 - q$, de que el apellido sobreviva para siempre (salvo en el caso degenerado en que todos tienen exactamente un hijo).
 
 #### 5.1 Definición
@@ -809,8 +622,8 @@ Para $m > 1$ se resuelve $h(t) = g(t) - t = 0$. Como $t = 1$ siempre es raíz, s
 md"""
 ### 6. Clasificación de estados y comportamiento asintótico
 
-!!! tip "En palabras simples"
-    El estado $0$ es una **trampa**: una vez que se llega, no se sale. Todos los demás estados son solo de paso. Por eso el apellido o bien desaparece, o bien crece sin límite; nunca se estabiliza en un tamaño intermedio.
+!!! tip "Intuición"
+    El estado $0$ es una **absorbente**: Una vez que se llega, no se sale. Todos los demás estados son solo de paso (transitorios). Por eso el apellido o bien desaparece, o bien crece sin límite; nunca se estabiliza en un tamaño intermedio.
 
 Se supone $p_0 > 0$ (con descendencia de Poisson, $p_0 = e^{-\lambda} > 0$ siempre).
 
@@ -823,21 +636,19 @@ Se supone $p_0 > 0$ (con descendencia de Poisson, $p_0 = e^{-\lambda} > 0$ siemp
 | Periodicidad | **aperiódica** | $P(i,i) > 0$ para todo $i$ |
 | Distribución estacionaria | única: $\delta_0$ | toda masa en estados transitorios termina disipándose |
 
-**Dicotomía fundamental.** Si $p_1 < 1$ y $Z_0 = 1$, entonces $\mathbb{P}(Z_n \to 0) = q$ y $\mathbb{P}(Z_n \to \infty) = 1 - q$. Ningún estado positivo es visitado infinitas veces, así que el proceso no puede estabilizarse en un tamaño finito positivo.
+Si $p_1 < 1$ y $Z_0 = 1$, entonces $\mathbb{P}(Z_n \to 0) = q$ y $\mathbb{P}(Z_n \to \infty) = 1 - q$. Ningún estado positivo es visitado infinitas veces, así que el proceso no puede estabilizarse en un tamaño finito positivo.
 
 **Límite de la distribución $\pi_n$.**
 
 * Si $m \le 1$: $\pi_n \to \delta_0$ para cualquier distribución inicial. Toda la masa de probabilidad termina concentrada en el estado $0$, y el tiempo de absorción es finito con probabilidad $1$.
 * Si $m > 1$: $\pi_n(0) \to q^{z_0}$ y $\pi_n(j) \to 0$ para todo $j \ge 1$. La masa restante, $1 - q^{z_0}$, escapa a infinito: no existe distribución límite sobre $S$.
-
-**Consecuencia para el muestreo.** Como el único estado recurrente es $0$ y no hay distribución estacionaria no trivial, no corresponde usar métodos MCMC (cuyo fin es muestrear una distribución estacionaria o *a posteriori*). Lo que interesa es la **trayectoria dinámica** hacia la extinción, y se estudia con **Monte Carlo directo** (hacia adelante) sobre la cadena $\{Z_n\}$.
 """
 
 # ╔═╡ 00000002-0002-0002-0002-000000000078
 md"""
 ### 7. Truncamiento del espacio de estados y métodos numéricos
 
-!!! tip "En palabras simples"
+!!! tip "Intuición"
     La matriz $P$ real tiene infinitas filas y columnas. Para dibujarla se corta en un tope $M$ y todo lo que sea $M$ o más portadores se agrupa en un último estado, "$M+$". Con descendencia Poisson, las filas se calculan con una fórmula directa (sección 7.2).
 
 #### 7.1 Matriz de transición truncada
@@ -870,8 +681,6 @@ sin necesidad de calcular convoluciones. La FGP lo confirma: $[g(t)]^i = \big(e^
 md"""
 ### 8. Supuestos y limitaciones del modelo aplicado a apellidos
 
-Antes de aplicar el modelo a apellidos reales conviene conocer sus límites. Estos son los supuestos que se hacen y la razón por la que condicionan la lectura de los resultados:
-
 1. **Transmisión patrilineal.** El primer apellido se hereda del padre, de modo que el proceso describe la **línea masculina**: $X$ es el número de **hijos varones** de un hombre y $\lambda$ su media. Si $\mathrm{TGF}$ es la tasa global de fecundidad y la proporción de varones al nacer es cercana a $0{,}512$, entonces $\lambda \approx 0{,}512 \cdot \mathrm{TGF}$, bajo el supuesto de que los hombres tienen en promedio tantos hijos como las mujeres.
 2. **Población inicial.** Los conteos usados como $Z_0$ corresponden a **personas** con el apellido, de ambos sexos. Estrictamente, $Z_0$ debería ser el número de **varones** portadores, aproximadamente la mitad. Usar el total sobrestima el tiempo de extinción en $\ln 2 / \ln(1/\lambda)$ generaciones (una generación cuando $\lambda = 0{,}5$).
 3. **Generaciones discretas y no solapadas.** El modelo agrupa el tiempo en generaciones sucesivas. La conversión a años usa una duración generacional constante de 28 años, que es un supuesto del modelo y no un dato.
@@ -887,7 +696,6 @@ Estas limitaciones afectan la interpretación cuantitativa. Las conclusiones cua
 md"""
 ### 9. Referencias
 
-- Athreya, K. B. y Ney, P. E. (1972). *Branching Processes*. Springer.
 - Bienaymé, I.-J. (1845). De la loi de multiplication et de la durée des familles. *Société Philomathique de Paris, Extraits*, 5, 37–39.
 - DANE. *Estadísticas Vitales (EEVV): nacimientos y defunciones*, años 2024 y 2025 (preliminar).
 - Galton, F. y Watson, H. W. (1875). On the probability of the extinction of families. *Journal of the Anthropological Institute of Great Britain and Ireland*, 4, 138–144.
@@ -904,7 +712,7 @@ md"""
 
 ### 1. Panel de control
 
-Aquí puedes experimentar: elige la ley de descendencia y sus parámetros, y todas las gráficas de esta parte se actualizan solas. Un buen recorrido es empezar con $\lambda < 1$ (el apellido se extingue) y subirlo por encima de $1$ (el apellido puede sobrevivir) para ver el cambio.
+Elige la ley de descendencia y sus parámetros, y todas las gráficas de esta parte se actualizan solas. Un buen recorrido es empezar con $\lambda < 1$ (el apellido se extingue) y subirlo por encima de $1$ (el apellido puede sobrevivir) para ver el cambio.
 """
 
 # ╔═╡ 00000002-0002-0002-0002-000000000006
@@ -917,13 +725,6 @@ md"""
 
     - **Binomial(n, p).** Cada portador tiene como máximo `n` hijos, cada uno con probabilidad `p`. La media es m = n·p y la varianza σ² = n·p·(1 − p). Resulta apropiada cuando existe un número máximo natural de hijos. Se construye pasando el vector `pk` a `ModeloPBGW(pk)`.
 """
-
-# ╔═╡ 00000002-0002-0002-0002-000000000008
-if dist_tipo == "Poisson"
-	md"**Tasa de natalidad λ** (media de hijos): $(@bind lambda_slider Slider(0.1:0.1:4.0, default=1.5, show_value=true))"
-else
-	md""
-end
 
 # ╔═╡ 00000002-0002-0002-0002-000000000009
 if dist_tipo == "Binomial"
@@ -939,11 +740,18 @@ else
 	md""
 end
 
+# ╔═╡ 00000002-0002-0002-0002-000000000008
+if dist_tipo == "Poisson"
+	md"**Tasa de natalidad λ** (media de hijos): $(@bind lambda_slider Slider(0.1:0.1:4.0, default=1.5, show_value=true))"
+else
+	md""
+end
+
 # ╔═╡ 00000002-0002-0002-0002-000000000011
 md"**Población inicial de portadores** ($Z_0$): $(@bind z0_slider Slider(1:1:20, default=1, show_value=true))"
 
 # ╔═╡ 00000002-0002-0002-0002-000000000012
-md"**Generaciones a simular:** $(@bind gen_slider Slider(5:5:200, default=30, show_value=true))"
+md"**Generaciones a simular:** $(@bind gen_slider Slider(5:5:200, default=20, show_value=true))"
 
 # ╔═╡ 00000002-0002-0002-0002-000000000013
 md"**Semilla aleatoria:** $(@bind seed_slider Slider(1:100, default=42, show_value=true))"
@@ -1016,7 +824,7 @@ Cada portador tiene un número aleatorio de hijos; esta gráfica muestra qué ta
 begin
 	# Se recorta la cola de probabilidad despreciable (< 1e-6) para que el eje sea legible
 	pk_vec = modelo.pk
-	ultimo_significativo = findlast(x -> x > 1e-6, pk_vec)
+	ultimo_significativo = findlast(x -> x > 1e-4, pk_vec)
 	k_rango = 0:(ultimo_significativo - 1)        # k = número de hijos
 	pk_plot = pk_vec[1:ultimo_significativo]      # pₖ = P(X = k)
 
@@ -1024,9 +832,9 @@ begin
 		collect(k_rango), pk_plot,
 		xlabel = "Número de hijos (k)",
 		ylabel = "Probabilidad P(X = k)",
-		title = "Distribución de descendencia — $(param_str)",
+		title = "Distribución de descendencia - $(param_str)",
 		label = false, color = :teal, alpha = 0.8,
-		size = (800, 380), xticks = k_rango,
+		size = (680, 420), xticks = k_rango,
 		ylims = (0, 1.2 * maximum(pk_plot))       # margen superior para que ninguna barra toque el borde
 	)
 	vline!(p_dist, [m_esperanza],
@@ -1044,7 +852,7 @@ md"""
 - **Panel izquierdo.** $g(t)$ frente a la identidad $y = t$. La probabilidad de extinción es la menor intersección de ambas curvas en $[0,1]$.
 - **Panel derecho.** $h(t) = g(t) - t$. La raíz de $h$ es $q$, hallada con `biseccion()`.
 
-**Qué mirar.** Si $m \le 1$, las curvas solo se tocan en $t = 1$ y por tanto $q = 1$. Si $m > 1$ aparece un segundo cruce más a la izquierda: ese es $q$.
+Si $m \le 1$, las curvas solo se tocan en $t = 1$ y por tanto $q = 1$. Si $m > 1$ aparece un segundo cruce más a la izquierda: ese es $q$.
 """
 
 # ╔═╡ 00000002-0002-0002-0002-000000000018
@@ -1058,7 +866,7 @@ begin
 	hay_q_interior = q_extincion < 1.0 - 1e-6
 	etiqueta_t1 = hay_q_interior ? "t = 1 (raíz trivial)" : "t = 1 (única raíz, q = 1)"
 
-	p_fgp = plot(layout = (1, 2), size = (950, 440))
+	p_fgp = plot(layout = (1, 2), size = (680, 420))
 
 	# Panel izquierdo: g(t) frente a la identidad
 	plot!(p_fgp[1], ts, g_vals, label = "g(t) = fgp(modelo, t)", color = :blue, linewidth = 2.5)
@@ -1073,7 +881,7 @@ begin
 		legend = :outerbottom)
 
 	# Panel derecho: h(t) = g(t) − t
-	plot!(p_fgp[2], ts, h_vals, label = "h(t) = g(t) − t", color = :purple, linewidth = 2.5)
+	plot!(p_fgp[2], ts, h_vals, label = "h(t) = g(t) - t", color = :purple, linewidth = 2.5)
 	hline!(p_fgp[2], [0], label = false, color = :gray, linestyle = :dash)
 	if hay_q_interior
 		scatter!(p_fgp[2], [q_extincion], [0],
@@ -1081,7 +889,7 @@ begin
 			color = :red, markersize = 8, markershape = :star5)
 	end
 	scatter!(p_fgp[2], [1.0], [0.0], label = etiqueta_t1, color = :orange, markersize = 6)
-	plot!(p_fgp[2], xlabel = "t", ylabel = "h(t)", title = "Raíz de h(t) — biseccion()",
+	plot!(p_fgp[2], xlabel = "t", ylabel = "h(t)", title = "Raíz de h(t) - biseccion()",
 		legend = :outerbottom)
 
 	p_fgp
@@ -1119,8 +927,8 @@ begin
 
 	p_traj = plot(
 		xlabel = "Generación (n)", ylabel = "Portadores (Zₙ)",
-		title = "Trayectorias de Zₙ — $(param_str), Z₀ = $(z0_slider)",
-		size = (850, 450), legend = :topleft,
+		title = "Trayectorias de Zₙ - $(param_str), Z₀ = $(z0_slider)",
+		size = (680, 420), legend = :topleft,
 		ylims = (-0.03 * y_max_traj, 1.4 * y_max_traj),
 		grid = true, gridstyle = :dash, gridalpha = 0.3
 	)
@@ -1176,14 +984,12 @@ end
 
 # ╔═╡ 00000002-0002-0002-0002-000000000023
 md"""
-### 5. Validación Monte Carlo — `frecuencia_extincion()`
+### 5. Validación Monte Carlo - `frecuencia_extincion()`
 
-La idea es simple: se simulan muchos linajes, se cuenta qué fracción se extinguió y se compara con lo que predice la teoría. Hay que comparar cantidades del mismo tipo:
+Se simulan muchos linajes, se cuenta qué fracción se extinguió y se compara con lo que predice la teoría. Hay que comparar cantidades del mismo tipo:
 
-- `frecuencia_extincion(modelo, G)` estima $\mathbb{P}(Z_G = 0)$, la probabilidad de extinción **hasta la generación $G$**. Su valor exacto es $[g_G(0)]^{Z_0}$ (Parte I, sección 4.3) y es la referencia contra la que se mide el error de Monte Carlo.
+- `frecuencia_extincion(modelo, G)` estima $\mathbb{P}(Z_G = 0)$, la probabilidad de extinción **hasta la generación $G$**. Su valor exacto es $[g_G(0)]^{Z_0}$ y es la referencia contra la que se mide el error de Monte Carlo.
 - La probabilidad asintótica $q^{Z_0}$ es el límite de $\mathbb{P}(Z_G = 0)$ cuando $G \to \infty$. Esa probabilidad crece con $G$ sin superar nunca a $q^{Z_0}$, y solo se le acerca si $G$ es grande; cerca del umbral $m = 1$ la convergencia es lenta.
-
-El criterio de concordancia es estadístico: la diferencia entre la frecuencia observada y el valor exacto debe quedar dentro de tres errores estándar, $3\sqrt{p(1-p)/N}$.
 """
 
 # ╔═╡ 00000002-0002-0002-0002-000000000024
@@ -1224,9 +1030,9 @@ end
 
 # ╔═╡ 00000002-0002-0002-0002-000000000026
 md"""
-### 6. Transición de fase: extinción frente a supervivencia
+### 6. Extinción frente a supervivencia
 
-¿Cómo cambia $q$ al variar la media $m$? Mientras $m \le 1$ la extinción es segura ($q = 1$); apenas $m$ pasa de $1$, sobrevivir se vuelve posible y $q$ empieza a bajar. En $m = 1$ se produce una **transición de fase**: $q(m)$ es continua pero no derivable (Parte I, sección 5.4).
+¿Cómo cambia $q$ al variar la media $m$? Mientras $m \le 1$ la extinción es segura ($q = 1$); apenas $m$ pasa de $1$, sobrevivir se vuelve posible y $q$ empieza a bajar. En $m = 1$ se produce una **transición**: $q(m)$ es continua pero no derivable.
 
 Cada punto se calcula con `probabilidad_extincion(ModeloPBGW(λ))`, con descendencia Poisson($\lambda$), para la cual $m = \lambda$:
 """
@@ -1246,10 +1052,10 @@ begin
 		lambdas, qs,
 		xlabel = "Tasa de natalidad (λ = media m)",
 		ylabel = "Probabilidad de extinción (q)",
-		title = "Transición de fase: q frente a m",
-		label = "q(m) — probabilidad_extincion()",
+		title = "Transición: q frente a m",
+		label = "q(m) - probabilidad_extincion()",
 		color = :darkblue, linewidth = 3,
-		size = (800, 420), ylims = (-0.05, 1.1), grid = true
+		size = (680, 420), ylims = (-0.05, 1.1), grid = true
 	)
 	vline!(p_phase, [1.0], label = "m = 1 (umbral)", color = :red, linestyle = :dash, linewidth = 2)
 
@@ -1269,8 +1075,6 @@ end
 # ╔═╡ 00000002-0002-0002-0002-000000000028
 md"""
 ### 7. Tabla resumen para distintas tasas de natalidad
-
-Lo mismo que muestra la gráfica anterior, ahora en números: apenas $\lambda$ supera $1$ aparece una probabilidad positiva de supervivencia ($1 - q > 0$).
 """
 
 # ╔═╡ 00000002-0002-0002-0002-000000000029
@@ -1292,7 +1096,7 @@ end
 md"""
 ### 8. Probabilidad de absorción con $Z_0 > 1$
 
-Cuando el linaje empieza con $Z_0 > 1$ portadores, cada uno genera un sublinaje **independiente** y todos deben extinguirse para que el apellido desaparezca (propiedad de ramificación, Parte I, sección 2.5):
+Cuando el linaje empieza con $Z_0 > 1$ portadores, cada uno genera un sublinaje **independiente** y todos deben extinguirse para que el apellido desaparezca.
 
 $$P(\text{extinción} \mid Z_0) = q^{Z_0}.$$
 
@@ -1330,9 +1134,7 @@ end
 
 # ╔═╡ 00000002-0002-0002-0002-000000000032
 md"""
-### 9. Resumen y conclusiones de la Parte II
-
-**Lo que nos llevamos de esta parte:**
+### 9. Conclusiones Parte II
 
 - **Todo gira en torno a $m$**, la media de hijos por portador: si $m \leq 1$ la extinción es segura; si $m > 1$, el apellido puede sobrevivir.
 - **La FGP da respuestas exactas.** Resolver $g(t) = t$ entrega la probabilidad de extinción $q$, e iterar $g_n(0)$ entrega la probabilidad de que el apellido ya se haya extinguido en cada generación $n$.
@@ -1362,28 +1164,28 @@ md"""
 ---
 
 ## Parte III. Aplicación: ¿cuándo se extinguirán los apellidos de Colombia?
-### 1. Proceso de Bienaymé–Galton–Watson con los apellidos más frecuentes del país
+### 1. Proceso de Bienaymé-Galton–Watson con los apellidos más frecuentes del país
 
 #### 1.1 Contexto demográfico
 
-En Colombia la tasa global de fecundidad (TGF) ha bajado de forma sostenida. Según el DANE (Estadísticas Vitales), fue de **1,1 hijos por mujer en 2024** y de **1,0 en 2025** (cifra preliminar), muy por debajo del nivel de reemplazo, de aproximadamente 2,1 hijos por mujer.
+En Colombia la tasa global de fecundidad (TGF) ha bajado de forma sostenida. Según el [DANE (Estadísticas Vitales, p. 8)](https://www.dane.gov.co/files/operaciones/EEVV/2026/24-sep-2026/bol-EEVV-Isem2026pr.pdf), fue de **1,1 hijos por mujer en 2024** y de **1,0 en 2025** (cifra preliminar), muy por debajo del nivel de reemplazo, de aproximadamente 2,1 hijos por mujer.
 
-Como tradicionalmente el primer apellido lo transmite el padre (supuesto 1 de la Parte I, sección 8):
+Como tradicionalmente el primer apellido lo transmite el padre:
 
 - Con una TGF cercana a 1,0 y una proporción de varones al nacer de aproximadamente 0,512, cada hombre que porta el apellido tiene en promedio $\lambda \approx 0{,}51$ hijos varones que continuarán su linaje. El valor por defecto del control, $\lambda = 0{,}5$, resume este caso.
-- Como $m = \lambda < 1$, el linaje está en **régimen subcrítico** y, por el teorema de la Parte I (sección 5), la extinción matemática es **segura** ($q = 1$).
+- Como $m = \lambda < 1$, el linaje está en **régimen subcrítico** y, por el teorema de la Parte I, la extinción matemática es **segura** ($q = 1$).
 
-La pregunta deja de ser *si* el apellido se extingue y pasa a ser **cuándo**: ¿en cuántas generaciones desaparecerían los apellidos más numerosos de Colombia? Con el control de $\lambda$ puedes explorar también valores mayores que 1 (régimen supercrítico).
+La pregunta deja de ser *si* el apellido se extingue y pasa a ser **cuándo**: ¿en cuántas generaciones desaparecerían los apellidos más numerosos de Colombia?
 """
 
 # ╔═╡ 00000002-0002-0002-0002-000000000041
 md"**Seleccione un apellido de Colombia:** $(@bind ap_col_select Select([\"Rodríguez\" => \"1. Rodríguez (754.991 personas)\", \"Martínez\" => \"2. Martínez (602.593 personas)\", \"García\" => \"3. García (574.856 personas)\", \"Gómez\" => \"4. Gómez (569.534 personas)\", \"López\" => \"5. López (565.394 personas)\", \"Hernández\" => \"6. Hernández (502.626 personas)\", \"Pérez\" => \"7. Pérez (493.764 personas)\", \"Sánchez\" => \"8. Sánchez (487.112 personas)\", \"González\" => \"9. González (470.505 personas)\", \"Ramírez\" => \"10. Ramírez (441.179 personas)\"], default=\"Rodríguez\"))"
 
 # ╔═╡ 00000002-0002-0002-0002-000000000042
-md"**Tasa de natalidad masculina $\lambda$** (hijos varones promedio por hombre): $(@bind lambda_col_slider Slider(0.1:0.05:1.2, default=0.5, show_value=true))"
+md"**Tasa de natalidad masculina $\lambda$** : $(@bind lambda_col_slider Slider(0.1:0.05:1.2, default=0.5, show_value=true))"
 
 # ╔═╡ 00000002-0002-0002-0002-000000000043
-md"**Evaluar la probabilidad de extinción acumulada hasta la generación ($X$):** $(@bind gen_eval_slider Slider(5:1:40, default=20, show_value=true))"
+md"**Probabilidad de extinción acumulada hasta la generación ($X$):** $(@bind gen_eval_slider Slider(5:1:40, default=20, show_value=true))"
 
 # ╔═╡ 00000002-0002-0002-0002-000000000044
 md"**Simulaciones Monte Carlo:** $(@bind n_sims_col_slider Slider(50:25:500, default=100, show_value=true))"
@@ -1438,10 +1240,7 @@ Si la descendencia individual es Poisson($\lambda$), la **propiedad reproductiva
 
 $$\sum_{i=1}^{Z_n} X_i \sim \mathrm{Poisson}(Z_n \lambda).$$
 
-Esta identidad tiene dos usos:
-
-* **Construcción exacta de $P$.** La fila $i$ de la matriz de transición es una Poisson$\left(i\lambda\right)$ (Parte I, sección 7.2), por lo que la matriz de la sección 2.6 se obtiene sin convoluciones.
-* **Simulación más rápida (no implementada).** Permitiría generar cada generación con un único sorteo Poisson$\left(Z_n\lambda\right)$, de costo constante. La implementación actual suma individuo por individuo: es exacta y equivalente en distribución, pero su costo crece con el tamaño de la población, del orden de $10^5$ a $10^6$ portadores en esta sección. Por eso los cálculos de esta parte son más lentos que los de la Parte II.
+La fila $i$ de la matriz de transición es una Poisson$\left(i\lambda\right)$, por lo que la matriz se obtiene sin convoluciones.
 """
 
 # ╔═╡ 00000002-0002-0002-0002-000000000048
@@ -1516,11 +1315,7 @@ begin
 	m_esp = esperanza(modelo_colombia)                    # m = λ (salvo truncamiento)
 	q_teorico = probabilidad_extincion(modelo_colombia)   # q = 1 si m ≤ 1
 
-	# Aproximación determinista (término dominante de la sección 4.4):
-	# E[Z_n] = Z₀ mⁿ = 1  ⇒  n ≈ ln(Z₀) / ln(1/m)
-	t_teorico = m_esp < 1.0 ? log(z0_seleccionado) / log(1.0 / m_esp) : Inf
-
-	# Teoría exacta (sección 4.3): P(T ≤ n) = [g_n(0)]^Z₀, evaluada por iteración de fgp
+	# Teoría exacta : P(T ≤ n) = [g_n(0)]^Z₀, evaluada por iteración de fgp
 	prob_ext_X_teo = prob_extincion_hasta(modelo_colombia, gen_eval_slider, z0_seleccionado)
 	mediana_teo = mediana_extincion_teorica(modelo_colombia, z0_seleccionado)
 
@@ -1550,7 +1345,6 @@ begin
 	| **Generación mediana de extinción, Monte Carlo** | **$(txt_mediana_mc)** | El 50 % de las simulaciones se extinguió en esa generación o antes |
 	| **Generación mediana de extinción, teoría exacta** | **$(txt_mediana_teo)** | Menor n con [gₙ(0)]^Z₀ ≥ 1/2 |
 	| **Generación media de extinción, Monte Carlo** | **$(txt_media_mc)** | Promedio aritmético de los tiempos de extinción |
-	| **Aproximación determinista** | **Gen $(round(t_teorico, digits=1))** | Término dominante T ≈ ln(Z₀) / ln(1/m) (Parte I, sección 4.4) |
 	"""
 end
 
@@ -1580,7 +1374,7 @@ begin
 			xlabel = "Generación de extinción (1 generación ≈ $(anios_por_generacion) años)",
 			ylabel = "Número de simulaciones",
 			title = "Tiempo de extinción de $(ap_col_select) (N = $(n_sims_col_slider))",
-			legend = :topright, size = (900, 520),
+			legend = :topright, size = (680, 420),
 			xticks = collect(g_min:paso_x:g_max), ylims = (0, y_tope),
 			xlims = (g_min - 1.5, g_max + 1.5)
 		)
@@ -1612,7 +1406,7 @@ begin
 	piso_log = 0.5
 	gens_x_log = 0:max_gen_sim
 
-	# Media esperada E[Zₙ] = Z₀ λⁿ (sección 4.2), sin recortes: en escala log es una recta
+	# Media esperada E[Zₙ] = Z₀ λⁿ, sin recortes: en escala log es una recta
 	curva_esperada = [z0_seleccionado * lambda_col_slider^g for g in gens_x_log]
 	y_max_log = 3 * max(z0_seleccionado, maximum(maximum.(trayectorias_muestra)))
 	# La leyenda va en la esquina libre: arriba a la derecha si el linaje decae
@@ -1621,12 +1415,12 @@ begin
 	# tope_poblacion por defecto de simular_generaciones (src/markovModels.jl): un linaje
 	# que lo alcanza se declara establecido y su población se congela en ese valor
 	tope_pob_col = 1_000_000
-	tit_log = lambda_col_slider < 1.0 ? "Decaimiento estocástico de linajes" : "Trayectorias estocásticas de linajes"
+	tit_log = lambda_col_slider < 1.0 ? "Caída del linaje" : "Trayectorias estocásticas de linajes"
 
 	p_log = plot(
 		xlabel = "Generación (n)", ylabel = "Portadores (escala log₁₀)",
-		title = "$(tit_log) — $(ap_col_select) ($(@sprintf("%.2f", lambda_col_slider)) varones por varón)",
-		yaxis = :log10, size = (850, 440), legend = pos_leyenda_log,
+		title = "$(tit_log) - $(ap_col_select) ($(@sprintf("%.2f", lambda_col_slider)) varones por varón)",
+		yaxis = :log10, size = (680, 420), legend = pos_leyenda_log,
 		ylims = (0.3, y_max_log),
 		grid = true, gridstyle = :dash, gridalpha = 0.3
 	)
@@ -1702,7 +1496,7 @@ begin
 		ylabel = "Apellido",
 		title = "¿Cuánto tarda en extinguirse cada apellido? (λ = $(@sprintf("%.2f", lambda_col_slider)))",
 		color = colores_rev, alpha = 0.85, label = false,
-		legend = isempty(val_teo) ? false : :outerbottom, size = (850, 500),
+		legend = isempty(val_teo) ? false : :outerbottom, size = (680, 420),
 		ylims = (0.4, 10.6), xlims = (0, x_tope)
 	)
 	scatter!(p_comp, val_teo, pos_teo, marker = :diamond, markersize = 6, color = :black,
@@ -1719,49 +1513,6 @@ begin
 		annotate!(p_comp, x_fin + 0.025 * x_tope, idx, text(etiqueta, 8, :left, :black, fuente_negrita))
 	end
 	p_comp
-end
-
-# ╔═╡ 00000002-0002-0002-0002-000000000052
-begin
-	# Comparación entre el apellido más numeroso y el menos numeroso de la lista
-	i_max = argmax(conteos_dane)
-	i_min = argmin(conteos_dane)
-	z_mayor, z_menor = conteos_dane[i_max], conteos_dane[i_min]
-	ap_mayor, ap_menor = apellidos_colombia[i_max], apellidos_colombia[i_min]
-	lam_txt = @sprintf("%.2f", lambda_col_slider)
-
-	if lambda_col_slider < 1.0
-		# Mediana exacta de extinción de cada uno (iteración de la FGP)
-		med_mayor = mediana_extincion_teorica(modelo_colombia, z_mayor)
-		med_menor = mediana_extincion_teorica(modelo_colombia, z_menor)
-		# Generaciones adicionales que aporta multiplicar la población: ln(k) / ln(1/λ)
-		extra_gen = log(z_mayor / z_menor) / log(1 / lambda_col_slider)
-		extra_txt = @sprintf("%.2f", extra_gen)
-		# Textos precalculados: dentro de md solo se interpolan variables simples
-		z_mayor_txt = fmt_miles(z_mayor)
-		z_menor_txt = fmt_miles(z_menor)
-		dif_txt = fmt_miles(z_mayor - z_menor)
-		razon_txt = string(round(z_mayor / z_menor, digits = 2))
-		dif_gen = (med_mayor === nothing || med_menor === nothing) ? "?" : string(med_mayor - med_menor)  # diferencia entre medianas
-
-		# Reglas de interpolación en md: sin paréntesis literal justo antes de $( y sin
-		# negritas alrededor de una interpolación que siga a otra en el mismo párrafo
-		md"""
-		!!! tip "La paradoja de los apellidos masivos"
-		    Con λ = $(lam_txt), la mediana exacta de extinción es de $(med_mayor) generaciones para $(ap_mayor), con $(z_mayor_txt) personas, y de $(med_menor) generaciones para $(ap_menor), con $(z_menor_txt) personas. Hay $(dif_txt) portadores de diferencia entre ambos y, sin embargo, la diferencia en la mediana del tiempo de extinción es de solo $(dif_gen) generación(es).
-
-		    ¿Por qué? Porque en un proceso subcrítico la población decae **geométricamente**, E[Zₙ] = Z₀·λⁿ. Al despejar el tiempo en que la población esperada llega a un portador:
-
-		    $$T_{\text{ext}} \approx \frac{\ln Z_0}{\ln(1/\lambda)}$$
-
-		    El tiempo crece con el **logaritmo** de la población inicial: multiplicar los portadores por un factor k añade solo ln(k) / ln(1/λ) generaciones. Aquí, el factor $(razon_txt) entre ambos apellidos equivale a $(extra_txt) generaciones adicionales.
-		"""
-	else
-		md"""
-		!!! note "Dependencia de la población inicial"
-		    Con λ = $(lam_txt) ≥ 1 el proceso no es subcrítico y la fórmula logarítmica del tiempo de extinción no aplica. En el caso crítico (λ = 1) la extinción es segura pero muy lenta; en el supercrítico (λ > 1) la extinción tiene probabilidad menor que 1 y, para poblaciones de cientos de miles de portadores, es prácticamente imposible (Parte I, sección 5).
-		"""
-	end
 end
 
 # ╔═╡ 00000002-0002-0002-0002-000000000091
@@ -1797,7 +1548,7 @@ html"""
 # ╟─00000002-0002-0002-0002-000000000064
 # ╟─00000002-0002-0002-0002-000000000065
 # ╟─00000002-0002-0002-0002-000000000072
-# ╟─00000002-0002-0002-0002-000000000073
+# ╟─7ed37ea7-5801-4fdd-bbf5-f0ae8dac704b
 # ╟─00000002-0002-0002-0002-000000000088
 # ╟─00000002-0002-0002-0002-000000000066
 # ╟─00000002-0002-0002-0002-000000000067
@@ -1815,9 +1566,9 @@ html"""
 # ╟─00000002-0002-0002-0002-000000000005
 # ╟─00000002-0002-0002-0002-000000000006
 # ╟─00000002-0002-0002-0002-000000000007
-# ╟─00000002-0002-0002-0002-000000000008
 # ╟─00000002-0002-0002-0002-000000000009
 # ╟─00000002-0002-0002-0002-000000000010
+# ╟─00000002-0002-0002-0002-000000000008
 # ╟─00000002-0002-0002-0002-000000000011
 # ╟─00000002-0002-0002-0002-000000000012
 # ╟─00000002-0002-0002-0002-000000000013
@@ -1852,6 +1603,5 @@ html"""
 # ╟─00000002-0002-0002-0002-000000000049
 # ╟─00000002-0002-0002-0002-000000000050
 # ╟─00000002-0002-0002-0002-000000000051
-# ╟─00000002-0002-0002-0002-000000000052
 # ╟─00000002-0002-0002-0002-000000000091
 # ╟─4c85c2e9-5396-43d7-bea1-aed1414de316
