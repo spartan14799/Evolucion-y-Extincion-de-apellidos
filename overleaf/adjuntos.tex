@@ -1,0 +1,33 @@
+% Adjuntos estándar del PDF. Se usan las primitivas de pdfLaTeX para que las
+% copias de esta edición viajen con el informe aunque se descargue solo el PDF.
+\newcommand{\registrarCuaderno}[2]{%
+  \immediate\pdfobj stream attr {/Type /EmbeddedFile /Subtype /\pdfescapename{text/plain}
+    /Params << /Size \pdffilesize{cuadernos/#1} >>} file {cuadernos/#1}%
+  \edef\flujoCuaderno{\the\pdflastobj}%
+  \immediate\pdfobj{<< /Type /Filespec /F (#1) /UF (#1)
+    /EF << /F \flujoCuaderno\space 0 R >> >>}%
+  \edef#2{\the\pdflastobj}%
+}
+\registrarCuaderno{bgw_model.jl}{\objBGW}
+\registrarCuaderno{wright_fisher_generalizado.jl}{\objWF}
+\pdfnames{/EmbeddedFiles << /Names [
+  (bgw_model.jl) \objBGW\space 0 R
+  (wright_fisher_generalizado.jl) \objWF\space 0 R ] >>}
+
+% El nombre funciona como anotación de archivo. La misma apariencia se imprime
+% en la página para que el nombre sea legible incluso sin soporte de adjuntos.
+\newsavebox{\cajaCuaderno}
+\newcommand{\enlaceCuaderno}[3]{%
+  \begingroup
+  \sbox{\cajaCuaderno}{\color{enlace}\strut\texttt{#2}}%
+  \edef\anchoCuaderno{\the\wd\cajaCuaderno}%
+  \edef\altoCuaderno{\the\ht\cajaCuaderno}%
+  \edef\fondoCuaderno{\the\dp\cajaCuaderno}%
+  \immediate\pdfxform\cajaCuaderno
+  \edef\aparienciaCuaderno{\the\pdflastxform}%
+  \leavevmode\rlap{\pdfannot width \anchoCuaderno\space height \altoCuaderno\space
+    depth \fondoCuaderno\space { /Subtype /FileAttachment /FS #1 0 R
+    /Contents (#3) /Name /Paperclip /F 4 /AP << /N \aparienciaCuaderno\space 0 R >> }}%
+  \pdfrefxform\aparienciaCuaderno
+  \endgroup
+}

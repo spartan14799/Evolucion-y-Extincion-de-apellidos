@@ -1,0 +1,260 @@
+% !TeX program = pdflatex
+% En Overleaf, seleccionar main.tex como documento principal y pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\spanishplainpercent
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.54cm,includeheadfoot,headheight=15pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array}
+\usepackage{xcolor,titlesec,fancyhdr,caption,enumitem,fancyvrb,csquotes}
+\usepackage[backend=biber,style=apa,language=spanish]{biblatex}
+\DeclareLanguageMapping{spanish}{spanish-apa}
+\addbibresource{bibliografia.bib}
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\definecolor{tinta}{HTML}{1D3236}
+\definecolor{enlace}{HTML}{165E57}
+\definecolor{gris}{HTML}{516166}
+\definecolor{linea}{HTML}{AEC3BF}
+\hypersetup{colorlinks=true,linkcolor=enlace,citecolor=enlace,urlcolor=enlace,
+  pdftitle={Extinción y coexistencia de apellidos en Colombia},
+  pdfauthor={Deyvi Ardila Forero, Andrés Felipe Gómez, Nicolas Betancur Sánchez y Germán Camilo Rodríguez},
+  pdfsubject={Modelos de Galton-Watson y Wright-Fisher en tiempo discreto},
+  pdfdisplaydoctitle=true,bookmarksnumbered=true}
+\input{adjuntos.tex}
+\graphicspath{{figuras/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlist[enumerate]{leftmargin=1.8em,topsep=3pt,itemsep=3pt,parsep=0pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{tinta}}{\thesection}{.48em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{enlace}}{\thesubsection}{.5em}{}
+\titlespacing*{\section}{0pt}{13pt}{4pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,
+  justification=raggedright,singlelinecheck=false,skip=5pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\nota}[1]{{\small\color{gris}#1\par}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Esp}{\mathbb{E}}
+\DefineVerbatimEnvironment{comandos}{Verbatim}{fontsize=\small,xleftmargin=1.2em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{tinta}Proyecto Final}
+\fancyhead[R]{\small\sffamily\color{gris}Cadenas de Markov}
+\fancyfoot[C]{\small\sffamily\color{gris}Universidad Nacional de Colombia}
+\fancyfoot[R]{\small\sffamily\bfseries\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\setlength{\bibitemsep}{2pt}
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{200}
+\setcounter{biburllcpenalty}{200}
+\renewcommand*{\bibfont}{\fontsize{9.6}{11.5}\selectfont}
+\raggedbottom
+
+\title{Extinción y coexistencia de apellidos en Colombia}
+\author{Deyvi Ardila Forero \quad$\cdot$\quad Andrés Felipe Gómez\\
+        Nicolas Betancur Sánchez \quad$\cdot$\quad Germán Camilo Rodríguez}
+\date{}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begingroup\raggedright
+  {\fontsize{27}{31}\selectfont\sffamily\bfseries\color{tinta}\@title\par}
+  \vspace{3pt}
+  {\Large\sffamily\color{enlace}Modelos de Galton--Watson y Wright--Fisher\par}
+  \vspace{7pt}
+  {\normalsize\@author\par}
+  \endgroup
+  \vspace{3pt}{\color{linea}\hrule height .7pt}\vspace{2pt}}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{Resumen}
+¿Cuánto protege a un apellido tener muchos portadores hoy? Estudiamos la pregunta en dos cadenas de Markov. En la primera, cada portador puede dejar varios descendientes que transmitan su apellido, o ninguno. En la segunda, una población de tamaño fijo se reparte de nuevo entre los apellidos presentes en cada generación. Con un hijo transmisor por cada dos portadores en promedio, los diez linajes del ejercicio de Galton--Watson tienen medianas teóricas de extinción de 19 o 20 generaciones. En el Wright--Fisher neutral, al cabo de \(2\,000\) generaciones todavía coexistían varios apellidos en el \(30{,}10\,\%\) de las réplicas de mil personas y en todas las de la población de referencia de diez apellidos. Los resultados describen cómo actúan la reproducción, el azar y la regla de transmisión bajo supuestos explícitos. Las incidencias colombianas fijan el punto de partida del ejercicio.
+
+\begingroup
+\setlength{\parskip}{0pt}
+\small\tableofcontents
+\endgroup
+\clearpage
+
+\section{Introducción}
+Dos personas pueden llevar el mismo apellido sin pertenecer a una misma rama familiar cercana. Si una de ellas llega al final de su línea de descendencia, el apellido todavía puede transmitirse por las demás ramas. Esta observación dio origen al estudio matemático de la extinción de familias \parencite{bienayme1845,watson1875}. El modelo de Bienaymé--Galton--Watson (BGW) conserva esa perspectiva. Seguimos a quienes pueden transmitir el apellido y dejamos que su número crezca o disminuya.
+
+También podemos mirar el registro de una población entera. Si en cada generación hay mil lugares y Rodríguez ocupa 314 de ellos, el próximo reparto dependerá de cómo se transmitan los apellidos. El modelo de Wright--Fisher permite estudiar esa competencia por un número fijo de lugares \parencite{roitershtein2023}. Incluso si la transmisión respeta en promedio las proporciones actuales, el azar puede borrar un apellido poco frecuente.
+
+Las dos preguntas se encuentran en el último portador. Su pérdida cierra el linaje en BGW y elimina una categoría en Wright--Fisher. En ambos casos importa conocer la generación de observación. Un desenlace que ocurre con probabilidad uno puede tardar mucho más que cualquier trayectoria que alcancemos a simular.
+
+\section{Descripción del problema y objetivos}
+Comparamos dos mecanismos de transmisión en generaciones discretas. Queremos determinar cuándo se pierde el último portador de un apellido, cuánto dura la coexistencia de varios y qué información aporta el tamaño inicial en cada caso. Contrastamos las probabilidades calculadas a partir de cada cadena con las frecuencias observadas al repetir el experimento.
+
+\begin{table}[ht]
+\caption{Poblaciones iniciales y desenlaces que se observan.}\label{tab:disenos}
+\small\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}L{.225\linewidth} Y L{.27\linewidth}@{}}
+\toprule
+Diseño & Punto de partida & Desenlace de interés \\
+\midrule
+BGW, diez linajes por separado & Tabla del cuaderno atribuida al Censo Nacional de Población y Vivienda de 2018. Rodríguez empieza con \(754\,991\) portadores y Ramírez con \(441\,179\). & Generación en que desaparece el último portador de cada apellido. \\
+\addlinespace
+Wright--Fisher, diez apellidos & Diez incidencias de Forebears de 2014. Suman \(6\,276\,781\) y \(903\,289\) corresponden a Rodríguez. & Primera pérdida, duración de la coexistencia y apellido que acaba fijándose. \\
+\addlinespace
+Wright--Fisher, cuatro apellidos & Las cuatro primeras incidencias se reescalan a mil personas por restos mayores. El origen es \((314,241,223,222)\). & Los mismos eventos en una población donde es más fácil observar la deriva. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los cuatro conteos corresponden, en ese orden, a Rodríguez, Martínez, García y Gómez. La cuota inicial de Rodríguez en Wright--Fisher se calcula entre los diez apellidos seleccionados \parencite{forebears}. Al comparar los dos escenarios de este modelo cambian a la vez el tamaño de la población, el número de apellidos y sus proporciones de partida.
+
+\clearpage
+\section{Marco teórico y formulación matemática del modelo}
+El estado actual basta para sortear la generación siguiente. Suponemos que la regla de transmisión se mantiene y que los apellidos perdidos dejan de transmitirse. La elección del estado determina qué significa la absorción \parencite{norris1997,curso}.
+
+\subsection{Galton--Watson y el último portador}
+Sea \(Z_n\) el número de portadores capaces de transmitir un apellido en la generación \(n\), y \(X_{n,j}\) el número de descendientes que lo transmiten en la rama \(j\). Las descendencias son independientes, tienen la misma distribución y su media es \(m\). Para \(Z_0=z>0\),
+\[
+  Z_{n+1}=\sum_{j=1}^{Z_n}X_{n,j},
+  \qquad \Esp[Z_n\mid Z_0=z]=z\,m^n.
+\]
+El estado cero es absorbente. Sea \(T_0=\inf\{n\geq 0:Z_n=0\}\) y sea \(g(s)=\Esp[s^{X_{n,j}}]\) la función generadora de la descendencia. Si \(u_n\) es la probabilidad de extinción antes o durante \(n\) a partir de un solo portador, la independencia de las \(z\) ramas da
+\begin{equation}
+ u_0=0,\qquad u_{n+1}=g(u_n),\qquad
+ \Prob(T_0\leq n\mid Z_0=z)=u_n^{\,z}.
+ \label{eq:bgw}
+\end{equation}
+La probabilidad eventual es \(q^z\), donde \(q\) es la menor solución de \(g(q)=q\) en \([0,1]\). Si la descendencia puede ser cero, la extinción es segura para \(m\leq1\). Para \(m>1\) existe una probabilidad positiva de que el linaje sobreviva. En el escenario Poisson de media \(\lambda\), \(g(s)=\exp[\lambda(s-1)]\) \parencite{harris1963,grimmett2001}.
+
+\subsection{Wright--Fisher y el último apellido}
+Ahora el estado es un vector \(\mathbf Z_n=(Z_{n,1},\ldots,Z_{n,K})\) de conteos que siempre suman \(N\). Cada integrante de la nueva generación recibe uno de los apellidos presentes. Si \(S=\{j:z_j>0\}\) es el conjunto de apellidos que aún tienen portadores, la transición es
+\begin{equation}
+ p_i(\mathbf z;\alpha)=
+ \begin{cases}z_i^\alpha/\sum_{j\in S}z_j^\alpha,&i\in S,\\0,&i\notin S,\end{cases}
+ \qquad
+ \mathbf Z_{n+1}\mid\mathbf Z_n=\mathbf z
+ \sim\operatorname{Multinomial}\!\left(N,\mathbf p(\mathbf z;\alpha)\right).
+ \label{eq:wf}
+\end{equation}
+Con \(\alpha=0\), cada apellido presente tiene la misma oportunidad. Con \(0<\alpha<1\), se atenúan las diferencias de abundancia. La regla neutral, \(\alpha=1\), transmite en proporción al conteo actual. Con \(\alpha>1\), una ventaja numérica se amplifica.
+
+Sea \(T_F\) la primera generación con un solo apellido. Para \(N\) y \(\alpha\) finitos, desde cualquier estado hay probabilidad positiva de que las \(N\) personas reciban el mismo apellido en el siguiente sorteo. La fijación acaba ocurriendo con probabilidad uno. Bajo neutralidad, la frecuencia de un apellido es una martingala acotada y su probabilidad eventual de ganar vale \(z_i/N\). Con transmisión uniforme, cada apellido presente al inicio gana con probabilidad \(1/\lvert S\rvert\).
+
+Las dos transiciones tienen un punto de encuentro. En el Wright--Fisher neutral, un apellido con \(i\) portadores tendrá un conteo \(\operatorname{Binomial}(N,i/N)\) en la generación siguiente. Si \(i\) permanece fijo y \(N\) crece, esta ley se aproxima a una \(\operatorname{Poisson}(i)\), la misma transición de un BGW con un hijo transmisor por portador en promedio. La aproximación explica por qué un apellido raro puede estudiarse como un linaje mientras su frecuencia sea pequeña.
+
+\clearpage
+\section{Metodología e implementación computacional}
+\subsection{Dos experimentos con un control teórico}
+En BGW se sortea la descendencia de cada portador y se suman los hijos transmisores para obtener la generación siguiente. La parte interactiva permite elegir descendencia Poisson o binomial. En la aplicación colombiana, el cuaderno usa una Poisson truncada en 15 hijos y renormalizada. La misma distribución alimenta la simulación y la iteración de \(g\) en la ecuación~\eqref{eq:bgw}. La suma de descendencias Poisson sin truncar tendría ley \(\operatorname{Poisson}(Z_n\lambda)\). El código de las trayectorias realiza el sorteo individual.
+
+Para interpretar la tasa, el boletín de Estadísticas Vitales del DANE registra en 2025 una fecundidad global de un hijo por mujer \parencite{dane2026}. El cuaderno supone fecundidades medias semejantes para hombres y mujeres, transmisión por línea paterna y una fracción masculina al nacer de \(0{,}512\). De allí toma \(\lambda=0{,}5\) como escenario. Para Rodríguez se ejecutan 100 réplicas con semilla 42. Se mide la extinción hasta la generación 20 y se sigue cada trayectoria hasta la 35. El panel trata como censuradas las que aún viven al cierre. Para comparar los diez apellidos usa 30 réplicas por apellido y semilla inicial 123.
+
+En Wright--Fisher, un sorteo multinomial por generación actualiza todos los conteos de la ecuación~\eqref{eq:wf}. Se prueban siete valores de \(\alpha\) con \(2\,000\) réplicas por escenario y población inicial observada. Las mismas trayectorias se leen en las generaciones 25, 100, 500 y \(2\,000\). Distinguimos conservar todos los apellidos, conservar al menos dos y haber llegado a la fijación de un apellido concreto. Los lotes con horizonte fijo registran \(\min(T_F,H)\). El cuaderno también sigue lotes hasta la fijación para contrastar las probabilidades eventuales.
+
+Hay un atajo exacto para la transmisión uniforme. Desde un mismo conjunto de apellidos vivos, el riesgo de perder alguno es constante mientras el conjunto se conserve. El algoritmo sortea directamente la espera geométrica y el nuevo conjunto. Para mil personas y cuatro apellidos esto reduce \(167\,668\,501\) composiciones a 15 conjuntos. Desde un par, la espera media hasta la fijación es \(2^{999}\) generaciones. El método registra esas generaciones de una vez. Para \(\alpha>0\), el reparto interno vuelve a importar y se conservan los conteos \parencite{kemeny1960,memoria}.
+
+\subsection{Por qué Julia y qué se paralelizó}
+Programamos las simulaciones y los gráficos en Julia. Su compilador genera código máquina especializado para los tipos de datos que recibe cada función. La primera llamada puede tardar en compilar, pero los sorteos y las sumas de las réplicas siguientes reutilizan ese código. En la implementación habitual de Python, CPython, los bucles escritos en el propio lenguaje pasan por el intérprete de \emph{bytecode}. Julia permite expresar directamente esos bucles y aprovechar varios hilos en el mismo proceso. En Python también existen bibliotecas compiladas que aceleran operaciones numéricas \parencite{julia2017}.
+
+Las generaciones de una trayectoria se calculan en orden porque cada sorteo necesita el estado anterior. Las réplicas independientes sí se pueden repartir. BGW las recorre secuencialmente con \texttt{MersenneTwister}. Wright--Fisher emplea \texttt{Threads.@threads} cuando dispone de varios hilos. Cada réplica recibe un subflujo de \texttt{Xoshiro} determinado por la semilla y su índice, y escribe en su propia fila. Así se reduce la espera de los lotes grandes y se reproduce la muestra al cambiar el orden de ejecución en el mismo entorno.
+
+\clearpage
+\subsection{Cómo abrir y reproducir los cuadernos Pluto}\label{sec:pluto}
+Los cuadernos reúnen el desarrollo conceptual y computacional completo, los datos, las simulaciones y los controles interactivos. Cada archivo incorpora sus funciones y su entorno de paquetes. Los nombres de abajo enlazan a las copias exactas adjuntas al PDF. Las memorias y los resultados auxiliares están en el \href{https://github.com/spartan14799/Evolucion-y-Extincion-de-apellidos}{repositorio del proyecto}.
+
+\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}Y@{}}
+\toprule
+Linajes & \enlaceCuaderno{\objBGW}{bgw\_model.jl}{Guardar bgw_model.jl}\\
+Población finita & \enlaceCuaderno{\objWF}{wright\_fisher\_generalizado.jl}{Guardar wright_fisher_generalizado.jl}\\
+\bottomrule
+\end{tabularx}
+
+\textbf{1. Guardar los archivos.} Descargue el PDF y haga doble clic en cada nombre en un lector compatible, o abra el panel \emph{Archivos adjuntos} y elija \emph{Guardar}. Si el visor del navegador oculta los adjuntos, abra el PDF en un lector de escritorio. También encontrará ambos archivos en \texttt{cuadernos/} dentro del proyecto de Overleaf. Consérvelos con su extensión \texttt{.jl} en una misma carpeta.
+
+\textbf{2. Instalar la versión de Julia del proyecto.} Siga el \href{https://julialang.org/downloads/}{instalador oficial de Julia para su sistema}, que incluye el gestor \texttt{juliaup}. Cierre y vuelva a abrir la terminal después de instalarlo. Abra una terminal en la carpeta donde guardó los cuadernos y ejecute estas dos líneas, una a la vez. La segunda abre la consola de Julia con los hilos disponibles.
+\begin{comandos}
+juliaup add 1.12.7
+julia +1.12.7 --threads=auto
+\end{comandos}
+
+\textbf{3. Instalar y abrir Pluto.} Cuando aparezca el indicador \texttt{julia>}, ejecute las cuatro líneas siguientes. La carpeta \texttt{entorno-pluto} guarda la instalación local del editor. En sesiones posteriores basta con volver a esa carpeta de trabajo, activar el entorno y cargar Pluto. La línea \texttt{Pkg.add} solo se necesita la primera vez.
+\begin{comandos}
+import Pkg; Pkg.activate("entorno-pluto")
+Pkg.add(Pkg.PackageSpec(name="Pluto", version="1.1.0"))
+using Pluto
+Pluto.run(threads=Threads.nthreads())
+\end{comandos}
+
+\textbf{4. Ejecutar un cuaderno.} Pluto abre su página en el navegador. Si la pestaña tarda en aparecer, copie la dirección local que muestra la terminal. En \emph{Open a notebook}, seleccione el archivo o pegue su ruta completa. Pulse \emph{Run notebook code} si aparece la vista previa. Deje la terminal abierta mientras trabaja. La primera ejecución necesita internet para descargar y precompilar los paquetes y el motor gráfico. El cuaderno BGW también enlaza una ilustración en línea. Puede abrir el segundo archivo desde la misma página inicial de Pluto.
+
+\textbf{5. Verificar un resultado.} En la Parte III de BGW, elija Rodríguez, \(\lambda=0{,}5\), generación 20, 100 simulaciones y semilla 42. La tabla debe mostrar 68 extinciones acumuladas. En la Parte III de Wright--Fisher, elija diez apellidos, \(\alpha=1{,}01\) y generación 500. Active \emph{Repetir el escenario elegido} para regenerar el lote y ver las \(2\,000\) fijaciones de Rodríguez. Al cambiar un control, Pluto recalcula las celdas que dependen de él.
+
+\nota{Los manifiestos se generaron con Julia 1.12.7 y fijan \texttt{Distributions} 0.25.134, \texttt{Plots} 1.41.7 y \texttt{PlutoUI} 0.7.84. Ambos cuadernos usan las bibliotecas estándar \texttt{Random}, \texttt{Printf}, \texttt{Markdown} e \texttt{InteractiveUtils}. Wright--Fisher usa además \texttt{LinearAlgebra} y \texttt{Statistics}. Pluto instala el entorno incorporado en cada archivo \parencite{pluto}.}
+
+\clearpage
+\section{Resultados de las simulaciones y análisis}
+\subsection{Cuánto dura un linaje con descendencia subcrítica}
+Rodríguez empieza con \(754\,991\) portadores. Si cada uno deja en promedio \(0{,}5\) hijos que transmiten el apellido, la población esperada se reduce a la mitad por generación. Con un número inicial tan grande, la pérdida del último portador parece lejana. Sin embargo, tras 20 generaciones quedan en promedio \(754\,991/2^{20}\simeq0{,}72\) portadores. La media incluye tanto los linajes ya extintos como los que todavía tienen una o más personas.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.94\linewidth]{extincion-rodriguez.pdf}
+\caption{Extinción acumulada de Rodríguez con \(\lambda=0{,}5\). El escalón es el cálculo por la función generadora. Cada punto cuenta las réplicas ya extintas entre las 100 que iniciaron el experimento con semilla 42.}\label{fig:bgw}
+\end{figure}
+
+La probabilidad teórica de extinción pasa de \(38{,}92\,\%\) en la generación 19 a \(62{,}39\,\%\) en la 20. En esta última, 68 de las 100 réplicas ya habían llegado a cero (figura~\ref{fig:bgw}). La diferencia de \(5{,}61\) puntos porcentuales equivale a unas \(1{,}2\) veces el error estándar binomial del lote. Tanto el cálculo exacto como la simulación sitúan la mediana en 20. El tiempo medio observado fue de \(20{,}04\) generaciones y las 100 extinciones se observaron antes del cierre.
+
+Las diez medianas teóricas quedan entre 19 y 20 generaciones. Rodríguez empieza con unos \(314\,000\) portadores más que Ramírez, pero sus medianas son 20 y 19. Con \(\lambda=0{,}5\), duplicar el número inicial apenas retrasa una generación la caída del tamaño esperado al mismo nivel. Para linajes grandes, el tiempo típico de extinción crece de forma logarítmica con el número de fundadores.
+
+El cuaderno toma como fundadores los conteos de ambos sexos. Si se usara aproximadamente la mitad para representar solo transmisores masculinos, la extinción típica se adelantaría cerca de una generación. A razón de 28 años por generación, la mediana de 20 equivaldría a 560 años. Esa conversión exige mantener constantes tanto la duración de una generación como la reproducción durante todo ese tiempo.
+
+La conclusión cambia al cruzar el umbral de reemplazo. En el panel con un solo fundador y descendencia Poisson de media \(1{,}5\), el azar todavía puede cortar la rama temprano. Hasta la generación 20 se extinguió el \(41{,}77\,\%\) de \(3\,000\) réplicas. La referencia de la función generadora es \(41{,}72\,\%\) a ese horizonte y también \(41{,}72\,\%\), al redondear, en el límite. La media de descendencia decide si el linaje puede persistir, pero aun una media superior a uno deja un riesgo apreciable de perderlo.
+
+\clearpage
+\subsection{Cuánto dura la coexistencia en una población finita}
+Con mil personas y \(\alpha=0{,}99\), \(1\,291\) de \(2\,000\) réplicas conservaban los cuatro apellidos en la generación \(2\,000\). Las otras 709 perdieron alguno y aun así conservaron al menos dos. Bajo neutralidad, solo 602 réplicas seguían en coexistencia. Con \(\alpha=1{,}01\), las \(2\,000\) ya se habían fijado (tabla~\ref{tab:wf}).
+
+\begin{table}[ht]
+\caption{Coexistencia y fijación de Rodríguez hasta la generación \(2\,000\), por regla de transmisión. Porcentajes sobre las \(2\,000\) réplicas de cada escenario.}\label{tab:wf}
+\centering\small\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Cuatro apellidos, \(N=1\,000\)} & \multicolumn{2}{c}{Diez apellidos, \(N=6\,276\,781\)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\(\alpha\) & Coexistencia & Solo Rodríguez & Coexistencia & Solo Rodríguez\\
+\midrule
+\(0\) y \(0{,}5\) & \(100\) & \(0\) & \(100\) & \(0\)\\
+\(0{,}99\) & \(100\) & \(0\) & \(100\) & \(0\)\\
+\(1\) & \(30{,}10\) & \(22{,}60\) & \(100\) & \(0\)\\
+\(1{,}01\) & \(0\) & \(48{,}95\) & \(0\) & \(100\)\\
+\(1{,}1\) & \(0\) & \(90{,}10\) & \(0\) & \(100\)\\
+\(1{,}5\) & \(0\) & \(100\) & \(0\) & \(100\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Con diez apellidos, todas las réplicas con \(\alpha\leq1\) conservaron los diez. El reparto cambió aun sin pérdidas. Con \(\alpha=0{,}99\), la cuota media de Rodríguez pasó de \(14{,}39\,\%\) a cerca del \(10\,\%\) en la generación \(2\,000\). Con \(\alpha=1{,}01\), los diez seguían presentes en todas las réplicas en la generación 100 y Rodríguez se había fijado en todas en la 500. La espera media fue \(404{,}15\) generaciones, y cayó a \(43{,}53\) y \(10{,}74\) con \(\alpha=1{,}1\) y \(1{,}5\). La unanimidad es un resultado del lote. Para todo exponente finito, los demás apellidos presentes también pueden fijarse.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.93\linewidth]{diversidad-neutral.pdf}
+\caption{Diversidad bajo transmisión neutral. Las curvas muestran \(\Esp[D_n]=(1-1/N)^nD_0\) y los puntos son medias de todas las réplicas en los cuatro cortes. Aquí \(D_n=1-\sum_i(Z_{n,i}/N)^2\) es la probabilidad de que dos extracciones independientes den apellidos distintos.}\label{fig:neutral}
+\end{figure}
+
+Con mil personas, la diversidad media en la generación \(2\,000\) fue \(0{,}1019\), frente al \(0{,}1006\) teórico. Entre las 602 réplicas que aún coexistían fue \(0{,}3385\) (figura~\ref{fig:neutral}). También cambia el recuento de ganadores al ampliar el horizonte. Rodríguez ya se había fijado en el \(22{,}60\,\%\) del lote neutral para entonces. En otro lote seguido hasta la fijación, ganó \(1\,274\) de \(4\,096\) veces (\(31{,}10\,\%\)), cerca del \(31{,}4\,\%\) que predice su cuota inicial.
+
+\clearpage
+\section{Conclusiones}
+En un linaje subcrítico, tener más portadores retrasa la pérdida del último transmisor. En una población fija con herencia neutral, la abundancia inicial determina además la probabilidad de ser el apellido que perdure. Con los diez apellidos colombianos, Rodríguez tiene una probabilidad eventual de fijación del \(14{,}39\,\%\). Si observamos solo poblaciones que aún conservan diversidad después de mucho tiempo, la probabilidad límite de que Rodríguez forme parte del par superviviente es \(27{,}46\,\%\). Ese segundo porcentaje describe la distribución cuasiestacionaria \parencite{darroch1965}.
+
+Los dos ejercicios muestran cuánto cambia la respuesta al especificar quién transmite el apellido y cuánto tiempo se espera. Para trasladar estos cálculos a una predicción sobre Colombia harían falta registros de varias generaciones que permitieran estimar la transmisión, la fecundidad y el aporte de la migración.
+
+\section{Bibliografía}
+\printbibliography[heading=none]
+\end{document}
