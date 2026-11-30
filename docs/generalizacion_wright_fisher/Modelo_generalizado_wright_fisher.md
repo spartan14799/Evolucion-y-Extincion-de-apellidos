@@ -526,6 +526,137 @@ $$
 
 Así se recuperan tanto la regla de transición como la distribución inicial del modelo reducido original. Si se parte de una composición conocida $\mathbf z_0$, la proyección inicia de manera determinista en $S(\mathbf z_0)$.
 
+#### Mecanismo formal de reducción a 15 estados: Agrupabilidad de Kemeny y Snell
+
+La reducción del espacio de $167\,668\,501$ vectores de conteos a $15$ estados de soportes cuando $\alpha=0$ no es una aproximación heurística, sino una propiedad algebraica y probabilística exacta conocida en la teoría de procesos estocásticos como **agrupabilidad** (*lumpability* o *condición de agregación exacta* de Kemeny y Snell).[^kemeny] A continuación se detalla formalmente cómo se realiza esta reducción paso a paso.
+
+##### 1. La aplicación de proyección y la partición del espacio
+
+Sea $\phi:\mathcal E_{N,K}\to\mathcal E_X$ la aplicación que asigna a cada vector de conteos $\mathbf z$ su soporte de apellidos presentes:
+
+$$
+\phi(\mathbf z)=S(\mathbf z)=\{A_i\in\mathcal A:z_i>0\}.
+$$
+
+Esta función induce una partición exhaustiva de $\mathcal E_{N,K}$ en clases de equivalencia $\mathcal P=\{\mathcal C_S\}_{S\in\mathcal E_X}$, donde dos composiciones son equivalentes si poseen exactamente los mismos apellidos vivos:
+
+$$
+\mathbf z\sim\mathbf w\iff\phi(\mathbf z)=\phi(\mathbf w)\iff S(\mathbf z)=S(\mathbf w),
+$$
+
+$$
+\mathcal C_S=\phi^{-1}(\{S\})=\{\mathbf z\in\mathcal E_{N,K}:S(\mathbf z)=S\}.
+$$
+
+Para $K=4$ apellidos posibles ($\mathcal A=\{A_1,A_2,A_3,A_4\}$) y $N\geq4$ (en el estudio del proyecto, $N=1000$), el espacio cociente $\mathcal E_X=\mathcal P(\mathcal A)\setminus\{\varnothing\}$ contiene exactamente $2^4-1=15$ clases o estados reducidos, clasificados por su número de apellidos presentes:
+
+1. **Nivel 4 (1 clase con 4 apellidos, transitoria):**
+   * $\mathcal C_{\{A_1,A_2,A_3,A_4\}}$: todos los conteos estrictamente positivos ($z_i\geq1$).
+   * Número de estados: $\binom{N-1}{4-1}=\binom{999}{3}=165\,668\,499$.
+2. **Nivel 3 (4 clases con 3 apellidos, transitorias):**
+   * $\mathcal C_{\{A_1,A_2,A_3\}}$, $\mathcal C_{\{A_1,A_2,A_4\}}$, $\mathcal C_{\{A_1,A_3,A_4\}}$, $\mathcal C_{\{A_2,A_3,A_4\}}$.
+   * Cada clase contiene $\binom{N-1}{3-1}=\binom{999}{2}=498\,501$ estados.
+   * Total en este nivel: $4\times498\,501=1\,994\,004$ estados.
+3. **Nivel 2 (6 clases con 2 apellidos, transitorias):**
+   * $\mathcal C_{\{A_1,A_2\}}$, $\mathcal C_{\{A_1,A_3\}}$, $\mathcal C_{\{A_1,A_4\}}$, $\mathcal C_{\{A_2,A_3\}}$, $\mathcal C_{\{A_2,A_4\}}$, $\mathcal C_{\{A_3,A_4\}}$.
+   * Cada clase contiene $\binom{N-1}{2-1}=\binom{999}{1}=999$ estados.
+   * Total en este nivel: $6\times999=5\,994$ estados.
+4. **Nivel 1 (4 clases con 1 apellido, absorbentes):**
+   * $\mathcal C_{\{A_1\}}$, $\mathcal C_{\{A_2\}}$, $\mathcal C_{\{A_3\}}$, $\mathcal C_{\{A_4\}}$.
+   * Cada clase consta de un único estado determinista: $N\mathbf e_\ell=(0,\ldots,N,\ldots,0)$.
+   * Total en este nivel: $4\times1=4$ estados.
+
+Sumando todas las clases:
+
+$$
+165\,668\,499 + 1\,994\,004 + 5\,994 + 4 = 167\,668\,501 = \binom{1000+4-1}{4-1}.
+$$
+
+##### 2. El Teorema de Agrupabilidad (Lumpability) y por qué exige $\alpha=0$
+
+De acuerdo con el Teorema 6.3.2 de Kemeny y Snell (1960), una cadena de Markov homogénea $(\mathbf Z_n)$ con espacio $\mathcal E$ y matriz $P$ es **agrupable** respecto a una partición $\mathcal P=\{\mathcal C_S\}$ (de modo que el proceso proyectado $X_n=\phi(\mathbf Z_n)$ es una cadena de Markov homogénea para toda distribución inicial compatible) si y solo si:
+
+> **Condición de Agrupabilidad:** Para cualesquiera dos conjuntos de la partición $\mathcal C_S$ y $\mathcal C_T$, la probabilidad de transición en un paso desde un estado $\mathbf z\in\mathcal C_S$ hacia el conjunto $\mathcal C_T$,
+> 
+> $$
+> \mathbb P(\mathbf Z_{n+1}\in\mathcal C_T\mid\mathbf Z_n=\mathbf z)=\sum_{\mathbf w\in\mathcal C_T}P(\mathbf z,\mathbf w),
+> $$
+> 
+> es constante e idéntica para **todo** $\mathbf z\in\mathcal C_S$.
+
+Analicemos esta condición bajo los distintos valores de $\alpha$:
+
+* **Caso $\alpha=0$ (Herencia uniforme):**
+  Como se demostró en la derivación de $q(k,j)$, la probabilidad de asignación individual es $p_i(\mathbf z;0)=1/|S|$ para todo $A_i\in S$, la cual es completamente insensible a los valores particulares de los conteos $(z_1,\ldots,z_K)$ y depende únicamente de la presencia de los apellidos. Al sumar sobre todos los $\mathbf w\in\mathcal C_T$:
+  
+  $$
+  \sum_{\mathbf w\in\mathcal C_T}P_0(\mathbf z,\mathbf w)=
+  \begin{cases}
+  \dfrac{\operatorname{Sob}(N,|T|)}{|S|^N}=q(|S|,|T|),&T\subseteq S,\\[8pt]
+  0,&T\not\subseteq S.
+  \end{cases}
+  $$
+  
+  Como esta suma es **rigurosamente independiente de la elección de $\mathbf z\in\mathcal C_S$**, la condición de Kemeny y Snell se satisface de manera exacta. Por lo tanto, el proceso de soportes $X_n$ es, por derecho propio, una cadena de Markov autónoma con espacio de $15$ estados.
+
+* **Caso $\alpha>0$ (Frecuencia-dependiente, p. ej. Wright–Fisher neutral $\alpha=1$):**
+  Para $\alpha=1$, $p_i(\mathbf z;1)=z_i/N$. Consideremos la clase de 2 apellidos $\mathcal C_{\{A_1,A_2\}}$ con $N=1000$ y examinemos la probabilidad de transición hacia la clase absorbente $\mathcal C_{\{A_1\}}=\{1000\mathbf e_1\}$ desde dos composiciones distintas de esa misma clase:
+  1. Si $\mathbf z_A=(999,1,0,0)\in\mathcal C_{\{A_1,A_2\}}$, la probabilidad de fijarse en $A_1$ en el paso siguiente es:
+     
+     $$
+     P_1(\mathbf z_A,1000\mathbf e_1)=\left(\frac{999}{1000}\right)^{1000}\approx 0{,}3677.
+     $$
+  2. Si $\mathbf z_B=(500,500,0,0)\in\mathcal C_{\{A_1,A_2\}}$, la probabilidad de fijarse en $A_1$ es:
+     
+     $$
+     P_1(\mathbf z_B,1000\mathbf e_1)=\left(\frac{500}{1000}\right)^{1000}=2^{-1000}\approx 9{,}33\times 10^{-302}.
+     $$
+  
+  Dado que $0{,}3677\neq 9{,}33\times 10^{-302}$, la probabilidad de transición al conjunto destino cambia según la distribución interna de las personas entre los apellidos. En consecuencia, para $\alpha>0$ la condición de Kemeny y Snell falla drásticamente: conocer el soporte $X_n$ no basta para predecir $X_{n+1}$, y el proceso proyectado no es markoviano.
+
+##### 3. Estructura de la matriz reducida de $15\times15$
+
+Al ordenar los $15$ estados reducidos colocando primero los $11$ estados transitorios en orden de cardinalidad decreciente y finalmente los $4$ absorbentes:
+
+$$
+\mathcal E_X=
+\underbrace{\{S_{1234},\;S_{123},\;S_{124},\;S_{134},\;S_{234},\;S_{12},\;S_{13},\;S_{14},\;S_{23},\;S_{24},\;S_{34}\}}_{\mathcal T_X\text{ (11 transitorios)}}
+\cup
+\underbrace{\{S_1,\;S_2,\;S_3,\;S_4\}}_{\mathcal R_X\text{ (4 absorbentes)}},
+$$
+
+la matriz de transición reducida $P_0^X$ adopta una forma canónica triangular superior por bloques:
+
+$$
+P_0^X=
+\begin{pmatrix}
+Q_0^X&B_0^X\\
+0&I_4
+\end{pmatrix},
+$$
+
+donde:
+* $Q_0^X$ es una matriz de $11\times11$ que rige las transiciones entre soportes transitorios.
+* $B_0^X$ es una matriz de $11\times4$ que rige la absorción directa en un paso hacia cada uno de los $4$ apellidos únicos.
+* Las entradas están dadas directamente por la regla combinatorial:
+  
+  $$
+  P_0^X(S,T)=
+  \begin{cases}
+  q(|S|,|T|),&T\subseteq S,\\[4pt]
+  0,&\text{en otro caso}.
+  \end{cases}
+  $$
+
+Debido a que un apellido extinto jamás puede recuperarse, si $T\not\subseteq S$ la probabilidad es cero. Esto hace que la matriz no tenga transiciones hacia soportes de mayor o igual tamaño que difieran en algún elemento, por lo que su diagonal es simplemente $P_0^X(S,S)=q(|S|,|S|)=1-\delta_{|S|}$, y la matriz fundamental reducida:
+
+$$
+\mathsf N_0^X=(I_{11}-Q_0^X)^{-1}
+$$
+
+es triangular superior y puede resolverse de forma exacta mediante sustitución regresiva con enteros y racionales de precisión arbitraria ([wrightFisherTeoriaReducida.jl](../../src/wrightFisherTeoriaReducida.jl)).
+
+
 ## Análisis Teórico de la Cadena de Markov
 
 El análisis de esta sección se refiere al proceso completo de conteos $(\mathbf Z_n)_{n\geq0}$, con $N\geq1$, $K\geq2$ y cualquier $\alpha\in[0,\infty)$ finito. Las definiciones de llegada, retorno, visitas y recurrencia siguen las diapositivas del curso.[^clasificacion] La estructura de comunicación se deduce del núcleo multinomial y de su patrón de probabilidades positivas, en correspondencia con el apéndice A, ecuación (64), de Roitershtein et al. (2023).[^wf2023]
@@ -1693,5 +1824,7 @@ El primer script escribe los resúmenes y la figura en `docs/generalizacion_wrig
 [^chat]: [Explicación cadena Markov](https://chatgpt.com/g/g-p-6b0bdadda7588191bc19e19bc22e7cdf-proyecto-final-cm/c/6b0c103d-8578-83e9-a884-d879636a2309). Conversación de trabajo de ChatGPT utilizada como antecedente de la propuesta paramétrica y de la distinción entre conteos, proporciones y conjuntos de apellidos presentes.
 
 [^clasificacion]: Departamento de Matemáticas, Universidad Nacional de Colombia. (s.f.). *Clasificación de estados de una Cadena de Markov*. Material del curso *Cadenas de Markov y Aplicaciones*, diapositivas 4-27. [Copia local consultada](<../../../../Material_de_estudio/Presentaciones/Clasificación de estados de una Cadena de Markov.pdf>). Se siguen las definiciones de $T_j^+$, $f_{ij}$, $R_j$, $G_{ij}$ y $M_{ij}$, y la descomposición canónica. El tiempo de fijación y el conteo de la visita inicial se especifican expresamente en este documento.
+
+[^kemeny]: Kemeny, J. G., y Snell, J. L. (1960). *Finite Markov Chains*. D. Van Nostrand Company, Princeton, NJ. Capítulo 6, Sección 6.3 (*Lumpable Markov Chains*, Teorema 6.3.2).
 
 [^datos-colombia]: Forebears. (s.f.). [*Most Common Colombian Surnames*](https://forebears.io/colombia/surnames), primeras diez incidencias de la tabla de Colombia. La entrada reproducible del proyecto es [forebears_colombia_2014.csv](../../data/forebears_colombia_2014.csv); se utiliza esa instantánea de conteos, identificada con el año 2014 en su nombre de archivo.
